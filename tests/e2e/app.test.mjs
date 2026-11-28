@@ -70,11 +70,45 @@ for (const { id, locale, expectedLanguage, playLabel } of [
     await page.goto(server.url);
     await page.waitForSelector('#screen-home:not([hidden])');
     assert.equal(await page.evaluate(() => document.documentElement.lang), expectedLanguage);
-    assert.equal((await page.textContent('#home-play')).trim(), playLabel);
+    assert.equal((await page.textContent('#home-play-label')).trim(), playLabel);
     assert.deepEqual(errors, []);
     await context.close();
   });
 }
+
+test('The start screen scene animates and stops when another screen opens', async () => {
+  const { context, page, errors } = await openPage({ viewport: { width: 360, height: 640 }, locale: 'id-ID' });
+  await page.goto(server.url);
+  await page.waitForSelector('#screen-home:not([hidden])');
+  await page.waitForFunction(() => (globalThis.glimmerglide?.getHomeFrameCount() ?? 0) > 10);
+  // Indonesian has the longest menu labels; nothing may push the page sideways.
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.click('a[href="#/worlds"]');
+  await page.waitForSelector('#screen-worlds:not([hidden])');
+  const framesAfterLeaving = await page.evaluate(() => globalThis.glimmerglide.getHomeFrameCount());
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => globalThis.glimmerglide.getHomeFrameCount()), framesAfterLeaving);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('With reduced motion the start screen shows a still scene', async () => {
+  const { context, page, errors } = await openPage({ reducedMotion: 'reduce' });
+  await page.goto(server.url);
+  await page.waitForSelector('#screen-home:not([hidden])');
+  await page.waitForFunction(() => globalThis.glimmerglide !== undefined);
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => globalThis.glimmerglide.getHomeFrameCount()), 0);
+  // The top layer still shows Glim and the sparks.
+  const painted = await page.evaluate(() => {
+    const layer = [...document.querySelectorAll('.home-layer')].at(-1);
+    const { data } = layer.getContext('2d').getImageData(0, 0, layer.width, layer.height);
+    return data.some((value, index) => index % 4 === 3 && value > 0);
+  });
+  assert.equal(painted, true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
 
 test('A swipe on a phone-sized screen moves Glim', async () => {
   const { context, page, errors } = await openPage({

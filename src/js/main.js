@@ -15,7 +15,7 @@ import * as storage from './ui/storage.js';
 import { unlockAudio, setSoundEnabled, setMusicEnabled, setAudioSuspended, playSound } from './ui/audio.js';
 import { createGameView } from './ui/game-view.js';
 import { createEditor } from './ui/editor.js';
-import { drawGlim } from './ui/tile-art.js';
+import { createHomeScene } from './ui/home-scene.js';
 import {
   initUpdater,
   checkForUpdates,
@@ -27,6 +27,10 @@ import {
 
 const getElement = (selector) => document.querySelector(selector);
 
+/** Same condition as the wide home layout in styles.css. */
+const HOME_WIDE_QUERY = '(min-width: 900px) and (min-aspect-ratio: 5/4), (orientation: landscape) and (max-height: 560px)';
+const HOME_ENTRANCE_MS = 1700;
+
 const app = {
   packs: [],
   levelsById: new Map(),
@@ -35,7 +39,8 @@ const app = {
   gameView: null,
   editor: null,
   installPrompt: null,
-  homeFrame: 0,
+  homeScene: null,
+  homeEntered: false,
   cameFromEditor: false,
 };
 
@@ -131,7 +136,7 @@ function route() {
 function showScreen(name, render) {
   if (app.screen === 'game' && name !== 'game') app.gameView.stop();
   if (app.screen === 'editor' && name !== 'editor') app.editor?.stop();
-  if (name !== 'home') cancelAnimationFrame(app.homeFrame);
+  if (name !== 'home') app.homeScene?.stop();
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   app.screen = name;
   for (const section of document.querySelectorAll('[data-screen]')) {
@@ -146,7 +151,8 @@ function showScreen(name, render) {
 function renderHome() {
   const next = findNextLevelId();
   const anyProgress = [...app.levelsById.keys()].some((id) => storage.getLevelProgress(id));
-  getElement('#home-play').firstElementChild.textContent = translate(anyProgress ? 'home.continue' : 'home.play');
+  getElement('#home-play-label').textContent = translate(anyProgress ? 'home.continue' : 'home.play');
+  getElement('#home-play-note').textContent = next ? getLevelTitle(app.levelsById.get(next)) : '';
   getElement('#home-play').href = next ? `#/level/${next}` : '#/worlds';
   const today = storage.getTodayText();
   const daily = storage.getDailyRecord().results[today];
@@ -157,27 +163,28 @@ function renderHome() {
       ? translate('daily.streak', { count: streak })
       : '';
   getElement('#home-version').textContent = `v${BUILD.version}`;
-  animateHomeGlim();
+  playHomeEntrance();
+  app.homeScene ??= createHomeScene(getElement('#home-backdrop'), { getLayout: getHomeLayout });
+  app.homeScene.start();
 }
 
-function animateHomeGlim() {
-  const canvas = getElement('#home-glim');
-  const ratio = Math.min(globalThis.devicePixelRatio || 1, 3);
-  canvas.width = 160 * ratio;
-  canvas.height = 160 * ratio;
-  const context = canvas.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const draw = (now) => {
-    const time = still ? 1 : now / 1000;
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, 160, 160);
-    const bob = Math.sin(time * 2) * 5;
-    const dx = Math.round(Math.sin(time * 0.7));
-    drawGlim(context, 80, 86 + bob, 92, { time, dx, dy: 0 });
-    if (!still && app.screen === 'home') app.homeFrame = requestAnimationFrame(draw);
+/** The entrance animation plays once per visit, not on every return to home. */
+function playHomeEntrance() {
+  if (app.homeEntered) return;
+  app.homeEntered = true;
+  const screen = getElement('#screen-home');
+  screen.classList.add('is-entering');
+  // Remove the class afterwards: CSS animations restart whenever a hidden
+  // screen is shown again.
+  setTimeout(() => screen.classList.remove('is-entering'), HOME_ENTRANCE_MS);
+}
+
+function getHomeLayout() {
+  return {
+    hero: getElement('.home-hero').getBoundingClientRect(),
+    menu: getElement('.menu').getBoundingClientRect(),
+    wide: matchMedia(HOME_WIDE_QUERY).matches,
   };
-  cancelAnimationFrame(app.homeFrame);
-  app.homeFrame = requestAnimationFrame(draw);
 }
 
 // ---------- Worlds & levels ----------
@@ -720,7 +727,7 @@ function setUpUpdates() {
   const updatedTo = takeUpdateNotice();
   if (updatedTo) showToast(translate('update.done', { version: updatedTo }));
   // Test hook for the end-to-end update test; harmless in production.
-  globalThis.glimmerglide = { build: BUILD, checkForUpdates };
+  globalThis.glimmerglide = { build: BUILD, checkForUpdates, getHomeFrameCount: () => app.homeScene?.getFrameCount() ?? 0 };
 }
 
 // ---------- Global ----------

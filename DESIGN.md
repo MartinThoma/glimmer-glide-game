@@ -112,6 +112,15 @@ The initial 42 levels were proposed by the generator (seeded, deterministic), fi
 - **Glim** is a round, warm orb with a small flame tuft, two eyes that look in the direction of travel, blush cheeks and an occasional blink. Glim squashes and stretches when sliding and bumping. Glim has no gender; refer to Glim by name or as "they".
 - Typography: system UI fonts. Display text prefers `ui-rounded` where available.
 
+**Start screen** (`src/js/ui/home-scene.js`, `src/js/ui/home-demo.js`):
+
+- A living scene instead of a plain menu: night sky with stars and a moon, a slow aurora, snowy hills with pines, and the frozen lake mirroring them.
+- On the lake, Glim plays a tiny level on their own: they slide, collect the sparks and light the lantern, and then the loop starts again. The route comes from the real solver and engine, so the demo always shows the actual rules and teaches the sliding mechanic before the first tap.
+- Layout: on phones the title sits at the top, the demo in the middle and the menu at the bottom, within thumb reach. On wide screens and on phones held sideways, the title and the menu sit on the left and the demo on the right.
+- Menu: one large primary *Play / Continue* button that names the next level, then *Daily puzzle* and *Worlds*, then the quieter *Create a level* and *Settings*. On narrow phones the secondary buttons show the icon above the label, so long labels never wrap.
+- Motion: a short entrance on the first visit (the "glide" in the title slides in), button lift on hover with a fine pointer, and the scene itself. With `prefers-reduced-motion` the scene is a single still frame and there is no entrance.
+- Performance: the scene is a stack of canvases. Sky and shore are drawn once per resize, the aurora is drawn at low resolution and scaled up by CSS, and only the top layer (Glim, sparks, snow) is cleared each frame. The loop stops when another screen opens or the tab is hidden.
+
 ## Audio design
 
 - All sound is synthesized with the Web Audio API (see `src/js/ui/audio.js`). There are no audio files.
@@ -139,6 +148,7 @@ src/ ──────────┼─ tools/build.mjs ──► dist/ ──
 
 Browser
   main.js ── routes (#/…) ── screens (DOM)
+     ├─ home-scene.js ── home-demo.js (solver.js + engine.js) ── tile-art.js
      ├─ game-view.js ── engine.js (rules) ── renderer.js ── tile-art.js
      │                └ solver.js (hint)    input.js, audio.js
      ├─ editor.js ── solver.js, renderer.js

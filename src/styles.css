@@ -149,7 +149,7 @@ svg { display: block; }
   color: #2b1600;
   background: linear-gradient(180deg, var(--glow-400), var(--glow-500));
   border-color: transparent;
-  box-shadow: 0 6px 24px rgb(255 179 71 / 0.25);
+  box-shadow: 0 8px 22px rgb(2 6 18 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.4);
 }
 .button-primary:active { background: linear-gradient(180deg, var(--glow-500), var(--glow-600)); }
 .button-quiet { background: transparent; }
@@ -197,26 +197,164 @@ svg { display: block; }
 /* ---------- Home ---------- */
 
 .screen-home {
-  justify-content: center;
-  align-items: center;
-  gap: 28px;
-  padding: 24px 16px;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(120px, 1fr) auto auto;
+  justify-items: center;
+  row-gap: 12px;
+  padding: clamp(28px, 7dvh, 72px) 16px 10px;
   overflow-y: auto;
 }
-.home-hero { display: grid; justify-items: center; gap: 6px; text-align: center; }
-.home-glim { width: 120px; height: 120px; }
+/* Fixed to the viewport so the scene is full-bleed while the content keeps
+   the column width. Nothing above it may get transform, filter or
+   will-change, or "fixed" would be relative to that ancestor instead. */
+.home-backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.home-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgb(5 10 26 / 0.72) 100%);
+}
+.home-layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* Heights and the reflection's top are set from the script (the horizon). */
+.home-aurora { bottom: auto; }
+.home-aurora-reflection { opacity: 0.2; transform: scaleY(-1); }
+.home-hero, .menu, .home-version { position: relative; z-index: 1; }
+.home-hero { grid-row: 1; display: grid; justify-items: center; gap: 12px; text-align: center; }
 .logo {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 9vw, 3.6rem);
+  font-size: clamp(2.9rem, 13vw, 4.75rem);
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
   color: var(--ice-100);
-  text-shadow: 0 0 24px rgb(169 211 238 / 0.35);
 }
-.logo span { color: var(--glow-400); text-shadow: 0 0 24px rgb(255 179 71 / 0.5); }
-.tagline { color: var(--text-muted); max-width: 30ch; }
-.menu { display: grid; gap: 12px; width: min(100%, 340px); }
-.home-version { color: var(--text-muted); font-size: 0.8rem; opacity: 0.7; }
+.logo span { display: inline-block; }
+/* Dark, offset shadows keep the title readable over the aurora. */
+.logo-glimmer { text-shadow: 0 2px 18px rgb(4 9 22 / 0.85); }
+.logo-glide { color: var(--glow-400); text-shadow: 0 2px 18px rgb(4 9 22 / 0.85), 0 0 26px rgb(255 179 71 / 0.3); }
+.tagline {
+  color: var(--ice-200);
+  font-size: 1.05rem;
+  max-width: 28ch;
+  text-shadow: 0 1px 10px rgb(4 9 22 / 0.95);
+}
+
+.menu { grid-row: 3; display: grid; gap: 10px; width: min(100%, 400px); }
+.menu-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.menu .button { box-shadow: 0 8px 24px rgb(2 6 18 / 0.45); }
+.menu .button:not(.button-primary) { background: rgb(11 22 52 / 0.86); border-color: rgb(169 211 238 / 0.22); }
+.menu .button-quiet:not(.button-primary) { background: rgb(6 12 30 / 0.7); box-shadow: none; }
+.menu-button {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 10px;
+  min-block-size: max(56px, var(--target-size));
+  padding: 8px 14px;
+  text-align: start;
+}
+.menu-button svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: var(--ice-300);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.menu-button-text { display: grid; min-width: 0; line-height: 1.2; }
+.menu-button .button-note { color: var(--glow-300); opacity: 1; font-size: 0.78rem; }
+.menu-button .button-note:empty { display: none; }
+/* Narrow phones: icon above the label, so long labels ("Teka-teki harian",
+   "Create a level") fit on one line. */
+@media (max-width: 440px) {
+  .menu-button { flex-direction: column; justify-content: center; gap: 4px; min-block-size: 68px; padding: 8px; text-align: center; }
+  .menu-button-text { justify-items: center; }
+}
+
+.menu-play {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 68px;
+  padding: 10px 11px 10px 22px;
+  text-align: start;
+}
+.menu .menu-play { box-shadow: 0 10px 26px rgb(2 6 18 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.45); }
+.menu-play-text { display: grid; min-width: 0; }
+.menu-play-label { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; line-height: 1.15; }
+.menu-play-note { font-size: 0.85rem; font-weight: 600; color: rgb(43 22 0 / 0.78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-play-note:empty { display: none; }
+.menu-play-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgb(43 22 0 / 0.12);
+  transition: transform 200ms var(--ease-out);
+}
+.menu-play-icon svg { width: 22px; height: 22px; fill: #2b1600; }
+.home-version { grid-row: 4; color: var(--text-muted); font-size: 0.75rem; opacity: 0.6; }
+
+@media (hover: hover) and (pointer: fine) {
+  .menu .button:hover { transform: translateY(-2px); }
+  .menu .button:active { transform: scale(0.97); }
+  .menu-play:hover .menu-play-icon { transform: translateX(3px); }
+}
+
+/* Wide screens and phones held sideways: text and menu on the left, the lake
+   and Glim's demo on the right. Keep in sync with HOME_WIDE_QUERY in main.js. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4), (orientation: landscape) and (max-height: 560px) {
+  .screen-home {
+    grid-template-columns: minmax(0, 500px) 1fr;
+    grid-template-rows: 1fr auto auto 1fr auto;
+    justify-items: start;
+    column-gap: 48px;
+    row-gap: 28px;
+    padding: 32px clamp(24px, 5vw, 64px) 16px;
+  }
+  .home-hero { grid-row: 2; grid-column: 1; justify-items: start; text-align: start; }
+  .logo { font-size: clamp(3.2rem, 5.2vw, 5rem); }
+  .tagline { font-size: clamp(1.05rem, 1.4vw, 1.3rem); }
+  .menu { width: min(100%, 440px); }
+  .menu { grid-row: 3; grid-column: 1; }
+  .home-version { grid-row: 5; grid-column: 1; }
+  .home-backdrop::after { background: linear-gradient(90deg, rgb(5 10 26 / 0.6) 0%, rgb(5 10 26 / 0.2) 40%, transparent 60%); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .screen-home { row-gap: 12px; padding: 12px 24px 8px; }
+  .home-hero { gap: 6px; }
+  .logo { font-size: 2.5rem; }
+  .tagline { font-size: 0.95rem; }
+  .menu, .menu-row { gap: 8px; }
+  .menu-play { min-block-size: 54px; }
+  .menu-play-icon { width: 38px; height: 38px; }
+  .menu-button { min-block-size: 48px; }
+}
+
+/* A short entrance on the first visit: the title glides in, like Glim. */
+@media (prefers-reduced-motion: no-preference) {
+  .screen-home.is-entering .home-backdrop { animation: home-fade 1000ms ease-out both; }
+  .screen-home.is-entering .logo-glimmer { animation: home-rise 700ms var(--ease-out) 150ms both; }
+  .screen-home.is-entering .logo-glide { animation: home-glide 950ms var(--ease-out) 300ms both; }
+  .screen-home.is-entering .tagline { animation: home-rise 700ms var(--ease-out) 420ms both; }
+  .screen-home.is-entering .menu > * { animation: home-rise 650ms var(--ease-out) both; }
+  .screen-home.is-entering .menu > :nth-child(1) { animation-delay: 520ms; }
+  .screen-home.is-entering .menu > :nth-child(2) { animation-delay: 600ms; }
+  .screen-home.is-entering .menu > :nth-child(3) { animation-delay: 680ms; }
+  .screen-home.is-entering .home-version { animation: home-fade 600ms ease-out 900ms both; }
+}
+@keyframes home-fade { from { opacity: 0; } }
+@keyframes home-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes home-glide {
+  from { opacity: 0; transform: translateX(-0.7em) skewX(-14deg); }
+  65% { opacity: 1; transform: translateX(0.05em) skewX(3deg); }
+  to { transform: none; }
+}
 
 /* ---------- Worlds & levels ---------- */
 
@@ -460,8 +598,6 @@ svg { display: block; }
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
-  .screen-home { flex-direction: row; flex-wrap: wrap; }
-  .home-glim { width: 72px; height: 72px; }
   .controls { padding-bottom: 6px; }
   .control { min-height: 48px; }
 }

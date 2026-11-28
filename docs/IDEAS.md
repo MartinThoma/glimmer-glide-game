@@ -70,6 +70,22 @@ Status: ✅ done · 🟡 backlog · ❌ rejected
 | ❌ | Ads / in-app purchases | Non-goal. |
 | ❌ | Analytics | Privacy; GDPR consent banners; non-goal. |
 
+## Start screen (2026-11-28)
+
+| Status | Idea | Notes |
+| --- | --- | --- |
+| ✅ | **Living scene with a self-playing demo level** | Aurora, moon, hills and a frozen lake drawn in Canvas 2D; Glim replays a solved mini level. Shows the mechanic before the first tap and fits the "winter night" mood. |
+| ✅ | Primary button names the next level | Uses the existing translated level titles, so no new strings. |
+| ✅ | Stacked canvases (static / aurora / top layer) | Measured: phone-sized headless Chrome went from 50 to 60 fps compared with redrawing everything in one canvas. |
+| 🟡 | Tilt parallax from device orientation | Needs a permission prompt on iOS; must respect reduced motion. |
+| 🟡 | Demo level that changes with progress (e.g. shows the newest mechanic the player unlocked) | The demo already comes from text + solver, so swapping the level is easy. |
+| 🟡 | Seasonal scene variants (aurora colours, thaw in spring) | Matches the existing "seasonal themes" idea. |
+| ❌ | React, Tailwind, Motion or icon libraries (suggested by a generic design skill) | Against the no-dependency rule; plain CSS and hand-drawn SVG icons do the same here. |
+| ❌ | Photographic or stock hero images | External requests or binary assets with licences; the art rule is "drawn in code". |
+| ❌ | Frosted-glass buttons (`backdrop-filter`) over the scene | The blur would be recomputed every frame over the animated canvas; nearly opaque surfaces read just as well. |
+| ❌ | `mix-blend-mode: plus-lighter` for the aurora | Cost about 30 % of the frame rate in software-rendered Chrome at 1920×1080; normal blending looks the same on the dark sky. |
+| ❌ | Light theme for the start screen | The game is a night scene by design (`color-scheme: dark`). |
+
 ## Technology
 
 | Status | Idea | Notes |
