@@ -4,7 +4,7 @@
 
 Glimmerglide is free and open source. It runs in any modern browser on phones, tablets and computers, can be installed like an app, and works offline. There are no ads, accounts or tracking.
 
-- **Play:** once the repository is published with GitHub Pages, the game lives at `https://<github-user>.github.io/<repository>/`
+- **Play:** <https://martin-thoma.com/glimmer-glide-game/>
 - **Languages:** English, Deutsch, Bahasa Indonesia (chosen automatically from your system; changeable in Settings)
 
 ---
@@ -134,8 +134,9 @@ docs/              research notes and the idea backlog
 ## Publishing on GitHub Pages
 
 1. Push the repository to GitHub.
-2. Go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
+2. Go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Do not use *Deploy from a branch*: GitHub would then render this README with Jekyll and publish that instead of the game, because the game only exists after the build creates `dist/`. Everything stays on `main`; no `gh-pages` branch is needed.
 3. Every push to `main` runs [`deploy.yml`](.github/workflows/deploy.yml), which tests and builds the game and then publishes `dist/`.
+4. For a custom domain, keep `<meta name="repository">` in `src/index.html` up to date. The source-code link can only be derived automatically on `*.github.io`.
 
 Each build gets a unique id (`version-commit-timestamp`). All internal URLs carry `?v=<id>`, and the app checks `version.json` with a cache-busting query. Because of that, updates arrive even when a CDN such as Cloudflare caches files aggressively. **Do not** enable Cloudflare's *Ignore query string* caching option, because it would defeat this mechanism. See [docs/RESEARCH.md](docs/RESEARCH.md#updates-behind-a-cdn).
 

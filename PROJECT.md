@@ -68,11 +68,11 @@ Later (details and more in [docs/IDEAS.md](docs/IDEAS.md)):
 
 These need a human decision or account access:
 
-1. **Enable Pages:** Settings → Pages → Source: GitHub Actions.
+1. **Enable Pages:** Settings → Pages → Source: GitHub Actions (not *Deploy from a branch*; see the insights log).
 2. **Trademark check:** before any commercial use, search "Glimmerglide" in the DPMA, EUIPO and USPTO registers. Only web searches were done (see RESEARCH.md).
 3. **Impressum (Germany):** a purely private, non-commercial hobby project usually needs none. If the site is ever run on a business basis (*geschäftsmäßig*, §5 DDG), add an imprint page. This is not legal advice.
 4. **Cloudflare (if used):** do not enable "Ignore query string" or rules that cache `version.json`. See RESEARCH.md.
-5. **Repository link:** derived automatically on `*.github.io`. For a custom domain, add `<meta name="repository" content="https://github.com/…">` to `src/index.html`.
+5. **Repository link:** derived automatically on `*.github.io`. The site runs on the custom domain martin-thoma.com, so `src/index.html` sets `<meta name="repository">`.
 
 ## Insights log
 
@@ -90,3 +90,4 @@ Append new insights at the bottom, with the date. Write the insight, not the sto
 - **2026-11-28. The update path is testable without a real CDN:** `tools/serve.mjs --simulate-cdn` caches every URL forever. `tests/e2e/update.test.mjs` proves that an open page moves from build v1 to v2 and that an update waits while a level is in progress.
 - **2026-11-28. Start the updater before anything that can fail:** if a CDN serves a stale `index.html` together with newer scripts, the app may fail while starting. `initUpdater()` therefore runs first in `main.js`, so a broken start can still fetch the next version. A failed worker install (`redundant`, or no progress for 90 s) resets the status so the next check retries.
 - **2026-11-28. Record a win immediately:** the win dialog appears about 750 ms after the winning move. An update reload in that window would have lost the result, so the result is saved as soon as the state is `won`, and the reload guard blocks reloads while a win is pending or its dialog is open.
+- **2026-11-28. Pages source "Deploy from a branch" silently replaces the game:** with that source, GitHub runs Jekyll on `main` after every push and publishes the rendered README, a few seconds after `deploy.yml` published `dist/`. Both workflow runs report success, and the later deployment wins. The source must be *GitHub Actions*.
