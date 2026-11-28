@@ -1,0 +1,33 @@
+name: Level submission
+description: Share a level you made in the editor so it can be added to the game.
+title: "Level: "
+labels: [level]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for making a level! In the editor press **Copy as text** and paste it below.
+        You can also open a pull request directly – see CONTRIBUTING.md → "Add a level".
+  - type: textarea
+    id: level
+    attributes:
+      label: Level text
+      description: The output of "Copy as text" (title, author and grid).
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Share link (optional)
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is the idea of the level?
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Origin
+      options:
+        - label: I made this level myself. It is not copied from another game, and I agree to publish it under the MIT licence.
+          required: true

@@ -1,0 +1,15 @@
+title.en: Starlit Bay
+title.de: Sternenbucht
+title.id: Teluk Berbintang
+author: Glimmerglide contributors
+---
+########
+#....#.#
+##:...*#
+#.....##
+#.:*...#
+#@.....#
+#...O..#
+#.#..#.#
+#....#*#
+########

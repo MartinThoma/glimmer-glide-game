@@ -1,0 +1,15 @@
+title.en: Blink
+title.de: Wimpernschlag
+title.id: Sekejap
+hint.en: Star gates come in pairs. Slide into one and out of the other.
+hint.de: Sternentore gibt es paarweise. Rutsche in eines hinein und aus dem anderen heraus.
+hint.id: Gerbang bintang selalu berpasangan. Meluncur masuk ke satu, keluar dari yang lain.
+author: Glimmerglide contributors
+---
+######
+#.#..#
+#1.#.#
+#..*.#
+#.#..#
+#@1.O#
+######

@@ -1,0 +1,16 @@
+title.en: Eye of the Storm
+title.de: Auge des Sturms
+title.id: Mata Badai
+author: Glimmerglide contributors
+---
+#########
+#.^.=...#
+#.......#
+##*.==..#
+#..#...O#
+#.#..#..#
+#*....=.#
+#.##@.=.#
+#.#..#.*#
+##......#
+#########

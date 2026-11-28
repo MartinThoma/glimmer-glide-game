@@ -1,0 +1,15 @@
+title.en: First Gust
+title.de: Erste Böe
+title.id: Embusan Pertama
+hint.en: Wind arrows push Glim in a new direction.
+hint.de: Windpfeile lenken Glim in eine neue Richtung.
+hint.id: Panah angin mendorong Glim ke arah baru.
+author: Glimmerglide contributors
+---
+######
+#@*..#
+##.#>#
+#.#..#
+#O#..#
+#....#
+######

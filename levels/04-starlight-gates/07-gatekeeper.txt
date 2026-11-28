@@ -1,0 +1,15 @@
+title.en: Gatekeeper
+title.de: Torwächter
+title.id: Penjaga Gerbang
+author: Glimmerglide contributors
+---
+########
+#*.*...#
+#.#.O..#
+#...#.##
+#..#..##
+#@.....#
+#..1*.*#
+##...#.#
+#..#1#.#
+########

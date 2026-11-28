@@ -1,0 +1,14 @@
+title.en: Broken Mirror
+title.de: Zerbrochener Spiegel
+title.id: Cermin Retak
+author: Glimmerglide contributors
+---
+#######
+#.=.::#
+#..=###
+#.#..##
+#..*@##
+#..O..#
+#:.=.##
+#..*..#
+#######

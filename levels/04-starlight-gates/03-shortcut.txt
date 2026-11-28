@@ -1,0 +1,13 @@
+title.en: Shortcut
+title.de: Abkürzung
+title.id: Jalan Pintas
+author: Glimmerglide contributors
+---
+#######
+#:.*..#
+#.#.1*#
+#O.#..#
+#.#...#
+#...###
+#1...@#
+#######

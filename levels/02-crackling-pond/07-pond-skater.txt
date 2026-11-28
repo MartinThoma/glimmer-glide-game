@@ -1,0 +1,15 @@
+title.en: Pond Skater
+title.de: Wasserläufer
+title.id: Anggang-anggang
+author: Glimmerglide contributors
+---
+########
+#~==.#.#
+#.#....#
+#..@.*.#
+#.....##
+#...*..#
+#..=.*.#
+#O.*#.=#
+#..~#.=#
+########

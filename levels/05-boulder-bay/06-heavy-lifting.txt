@@ -1,0 +1,15 @@
+title.en: Heavy Lifting
+title.de: Schwerstarbeit
+title.id: Kerja Berat
+author: Glimmerglide contributors
+---
+########
+#.#..#.#
+#.:....#
+#...O..#
+#....###
+##.#.B@#
+#.**...#
+#*.#...#
+##..B..#
+########

@@ -1,0 +1,15 @@
+title.en: Frozen Path
+title.de: Gefrorener Pfad
+title.id: Jalan Beku
+author: Glimmerglide contributors
+---
+########
+#..#.=.#
+#.~....#
+#.#..*O#
+#*.=#..#
+#..*.@.#
+###...=#
+##..B.*#
+#.~#...#
+########

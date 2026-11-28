@@ -1,0 +1,14 @@
+title.en: Eddies
+title.de: Strudel
+title.id: Pusaran Kecil
+author: Glimmerglide contributors
+---
+########
+#..v@.##
+#.O*>..#
+#......#
+#...#..#
+#*....:#
+#....#*#
+##...#.#
+########

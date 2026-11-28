@@ -1,0 +1,14 @@
+title.en: Star Hop
+title.de: Sternensprung
+title.id: Lompatan Bintang
+author: Glimmerglide contributors
+---
+########
+#.O....#
+#..*.*.#
+##.....#
+##..#.*#
+#.@#..1#
+#.1.#..#
+#.<..v##
+########

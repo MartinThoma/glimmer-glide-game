@@ -1,0 +1,16 @@
+title.en: Moonrise
+title.de: Mondaufgang
+title.id: Bulan Terbit
+author: Glimmerglide contributors
+---
+#########
+#.~.#...#
+#...*B..#
+#.#:..#.#
+#......O#
+#.@..#..#
+#.#.#...#
+#B....#.#
+#*..*...#
+#.......#
+#########

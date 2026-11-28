@@ -1,0 +1,15 @@
+title.en: Folded Lake
+title.de: Gefalteter See
+title.id: Danau Terlipat
+author: Glimmerglide contributors
+---
+########
+#*.#...#
+#1#....#
+#..#.*##
+#..O.*.#
+#=...=1#
+#=#..@.#
+#...=..#
+#=.*...#
+########

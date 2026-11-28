@@ -1,0 +1,14 @@
+title.en: Little Dam
+title.de: Kleiner Damm
+title.id: Bendungan Kecil
+author: Glimmerglide contributors
+---
+########
+##.#...#
+#.#.@*.#
+#..O.#.#
+#..#..~#
+#B#....#
+#..*B..#
+#~.....#
+########

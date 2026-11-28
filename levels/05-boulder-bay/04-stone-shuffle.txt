@@ -1,0 +1,14 @@
+title.en: Stone Shuffle
+title.de: Steinschieben
+title.id: Geser Batu
+author: Glimmerglide contributors
+---
+#######
+#O....#
+#B#..##
+#@...:#
+#.....#
+#.:.#.#
+#....:#
+##.**.#
+#######

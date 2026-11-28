@@ -1,0 +1,14 @@
+title.en: Elsewhere
+title.de: Anderswo
+title.id: Di Tempat Lain
+author: Glimmerglide contributors
+---
+#######
+#...*.#
+#O.#..#
+##*...#
+#::.@1#
+#..:###
+#*##..#
+#....1#
+#######

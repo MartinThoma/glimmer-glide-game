@@ -1,0 +1,15 @@
+title.en: First Nudge
+title.de: Erster Schubs
+title.id: Dorongan Pertama
+hint.en: Bump into a stone to push it. A stone in the water freezes into a bridge.
+hint.de: Stoß gegen einen Stein, um ihn zu schieben. Ein Stein im Wasser friert zu einer Brücke.
+hint.id: Tabrak batu untuk mendorongnya. Batu yang masuk air membeku menjadi jembatan.
+author: Glimmerglide contributors
+---
+######
+#@..##
+#....#
+#.OB##
+#.*..#
+##...#
+######

@@ -1,0 +1,15 @@
+title.en: Snow Swirl
+title.de: Schneewirbel
+title.id: Pusaran Salju
+author: Glimmerglide contributors
+---
+########
+#v*#.:.#
+#..v...#
+#.*....#
+#:O....#
+###*.#.#
+#...@..#
+#...#..#
+##:....#
+########

@@ -1,0 +1,13 @@
+title.en: Bridge Builder
+title.de: Brückenbauer
+title.id: Pembangun Jembatan
+author: Glimmerglide contributors
+---
+#######
+#...#.#
+#*....#
+#...*.#
+##O~@.#
+#..#B.#
+##..~.#
+#######

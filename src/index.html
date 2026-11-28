@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Glimmerglide</title>
+  <meta name="description" content="Glimmerglide – a free, cosy sliding puzzle game on a frozen lake. Works offline, on phones and computers.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1530">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Glimmerglide">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+
+  <main id="app">
+    <!-- Home -->
+    <section class="screen screen-home" id="screen-home" data-screen="home" hidden>
+      <div class="home-hero">
+        <canvas class="home-glim" id="home-glim" width="160" height="160" aria-hidden="true"></canvas>
+        <h1 class="logo">Glimmer<span>glide</span></h1>
+        <p class="tagline" data-i18n="home.tagline"></p>
+      </div>
+      <nav class="menu" aria-label="Glimmerglide">
+        <a class="button button-primary" id="home-play" href="#/play"><span data-i18n="home.play"></span></a>
+        <a class="button" href="#/daily"><span data-i18n="home.daily"></span><small class="button-note" id="home-daily-note"></small></a>
+        <a class="button" href="#/worlds" data-i18n="home.levels"></a>
+        <a class="button" href="#/editor" data-i18n="home.create"></a>
+        <a class="button button-quiet" href="#/settings" data-i18n="home.settings"></a>
+      </nav>
+      <p class="home-version" id="home-version"></p>
+    </section>
+
+    <!-- Worlds -->
+    <section class="screen" id="screen-worlds" data-screen="worlds" hidden>
+      <header class="bar">
+        <a class="icon-button" href="#/" data-i18n-label="nav.back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h2 data-i18n="packs.title"></h2>
+        <span class="bar-spacer"></span>
+      </header>
+      <div class="scroll">
+        <ul class="pack-list" id="pack-list"></ul>
+      </div>
+    </section>
+
+    <!-- Levels of one world -->
+    <section class="screen" id="screen-levels" data-screen="levels" hidden>
+      <header class="bar">
+        <a class="icon-button" href="#/worlds" data-i18n-label="nav.back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h2 id="levels-title"></h2>
+        <span class="bar-spacer"></span>
+      </header>
+      <div class="scroll">
+        <p class="levels-description" id="levels-description"></p>
+        <ol class="level-grid" id="level-grid"></ol>
+      </div>
+    </section>
+
+    <!-- Game -->
+    <section class="screen screen-game" id="screen-game" data-screen="game" hidden>
+      <header class="bar">
+        <a class="icon-button" id="game-back" href="#/worlds" data-i18n-label="nav.back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <div class="game-title">
+          <h2 id="game-title"></h2>
+          <p id="game-subtitle"></p>
+        </div>
+        <div class="game-counters">
+          <span class="counter"><span class="counter-label" data-i18n="game.moves"></span><strong id="game-moves">0</strong></span>
+          <span class="counter"><span class="counter-label" data-i18n="game.par"></span><strong id="game-par">–</strong></span>
+        </div>
+      </header>
+      <div class="board-wrap" id="board-wrap">
+        <canvas class="board" id="board" tabindex="0" role="img" data-i18n-label="game.boardLabel"></canvas>
+        <p class="hint-bubble" id="hint-bubble" hidden></p>
+      </div>
+      <p class="visually-hidden" id="game-status" aria-live="polite"></p>
+      <footer class="controls">
+        <button class="control" id="game-undo" type="button" aria-keyshortcuts="z"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span data-i18n="game.undo"></span></button>
+        <button class="control" id="game-restart" type="button" aria-keyshortcuts="r"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg><span data-i18n="game.restart"></span></button>
+        <button class="control" id="game-hint" type="button" aria-keyshortcuts="h"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><span data-i18n="game.hint"></span></button>
+      </footer>
+    </section>
+
+    <!-- Editor -->
+    <section class="screen screen-editor" id="screen-editor" data-screen="editor" hidden>
+      <header class="bar">
+        <a class="icon-button" href="#/" data-i18n-label="nav.back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h2 data-i18n="editor.title"></h2>
+        <span class="bar-spacer"></span>
+      </header>
+      <div class="editor-layout">
+        <div class="editor-board-wrap" id="editor-board-wrap">
+          <canvas class="board" id="editor-board" aria-hidden="true"></canvas>
+        </div>
+        <div class="editor-panel scroll">
+          <p class="editor-intro" data-i18n="editor.intro"></p>
+          <div class="palette" id="palette" role="radiogroup"></div>
+          <p class="editor-tool" id="editor-tool" aria-live="polite"></p>
+          <div class="field-row">
+            <label class="field"><span data-i18n="editor.width"></span><input id="editor-width" type="number" inputmode="numeric" min="3" max="20"></label>
+            <label class="field"><span data-i18n="editor.height"></span><input id="editor-height" type="number" inputmode="numeric" min="3" max="20"></label>
+          </div>
+          <label class="field"><span data-i18n="editor.titleField"></span><input id="editor-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+          <label class="field"><span data-i18n="editor.authorField"></span><input id="editor-author" type="text" maxlength="40" autocomplete="nickname" enterkeyhint="done"></label>
+          <div class="button-row">
+            <button class="button button-primary" id="editor-test" type="button" data-i18n="editor.test"></button>
+            <button class="button" id="editor-check" type="button" data-i18n="editor.check"></button>
+          </div>
+          <p class="editor-result" id="editor-result" aria-live="polite"></p>
+          <div class="button-row">
+            <button class="button" id="editor-share" type="button" data-i18n="editor.share"></button>
+            <button class="button" id="editor-export" type="button" data-i18n="editor.export"></button>
+          </div>
+          <textarea class="editor-text" id="editor-text" rows="6" readonly hidden></textarea>
+          <p class="editor-contribute"><span data-i18n="editor.contribute"></span> <a class="source-link" href="#" target="_blank" rel="noopener" data-i18n="settings.source"></a></p>
+          <button class="button button-quiet" id="editor-clear" type="button" data-i18n="editor.clear"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="screen" id="screen-settings" data-screen="settings" hidden>
+      <header class="bar">
+        <a class="icon-button" href="#/" data-i18n-label="nav.back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h2 data-i18n="settings.title"></h2>
+        <span class="bar-spacer"></span>
+      </header>
+      <div class="scroll settings">
+        <label class="field">
+          <span data-i18n="settings.language"></span>
+          <select id="settings-language"></select>
+        </label>
+        <label class="switch"><input type="checkbox" id="settings-sound" role="switch"><span data-i18n="settings.sound"></span></label>
+        <label class="switch"><input type="checkbox" id="settings-music" role="switch"><span data-i18n="settings.music"></span></label>
+
+        <h3 data-i18n="settings.app"></h3>
+        <p class="version-line"><strong id="settings-version"></strong><br><small id="settings-build"></small></p>
+        <button class="button" id="settings-check" type="button" data-i18n="settings.checkUpdates"></button>
+        <p class="settings-status" id="settings-update-status" aria-live="polite"></p>
+        <button class="button" id="settings-install" type="button" data-i18n="settings.install" hidden></button>
+        <p class="settings-note" id="settings-install-note" hidden></p>
+
+        <h3 data-i18n="settings.about"></h3>
+        <p data-i18n="settings.privacy"></p>
+        <p data-i18n="settings.license"></p>
+        <p data-i18n="settings.credits"></p>
+        <p><a class="source-link" href="#" target="_blank" rel="noopener" data-i18n="settings.source"></a></p>
+        <button class="button button-danger" id="settings-reset" type="button" data-i18n="settings.reset"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Result after winning -->
+  <dialog class="dialog" id="win-dialog" aria-labelledby="win-title">
+    <div class="stars" id="win-stars" aria-hidden="true"></div>
+    <h2 id="win-title" data-i18n="win.title"></h2>
+    <p id="win-moves"></p>
+    <p class="dialog-note" id="win-note"></p>
+    <div class="dialog-actions">
+      <button class="button button-primary" id="win-next" type="button" data-i18n="win.next"></button>
+      <button class="button" id="win-share" type="button" data-i18n="win.share" hidden></button>
+      <button class="button" id="win-replay" type="button" data-i18n="win.replay"></button>
+      <button class="button button-quiet" id="win-menu" type="button" data-i18n="win.menu"></button>
+    </div>
+  </dialog>
+
+  <!-- Glim fell into the water -->
+  <dialog class="dialog" id="fall-dialog" aria-labelledby="fall-title">
+    <h2 id="fall-title" data-i18n="game.fallenTitle"></h2>
+    <p data-i18n="game.fallenText"></p>
+    <div class="dialog-actions">
+      <button class="button button-primary" id="fall-undo" type="button" data-i18n="game.undo"></button>
+      <button class="button" id="fall-restart" type="button" data-i18n="game.restart"></button>
+    </div>
+  </dialog>
+
+  <!-- Generic confirmation -->
+  <dialog class="dialog" id="confirm-dialog" aria-labelledby="confirm-text">
+    <p id="confirm-text"></p>
+    <form class="dialog-actions" method="dialog">
+      <button class="button button-danger" value="ok" data-i18n="dialog.ok"></button>
+      <button class="button" value="cancel" data-i18n="dialog.cancel" autofocus></button>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Glimmerglide needs JavaScript. · Glimmerglide braucht JavaScript. · Glimmerglide memerlukan JavaScript.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,16 @@
+title.en: Shore Lights
+title.de: Uferlichter
+title.id: Cahaya Pantai
+author: Glimmerglide contributors
+---
+#########
+#.:...#.#
+##.#*.#*#
+#..#....#
+#...#.@.#
+#.*....:#
+#.:..#..#
+#.......#
+#.#*#...#
+#..O#..##
+#########

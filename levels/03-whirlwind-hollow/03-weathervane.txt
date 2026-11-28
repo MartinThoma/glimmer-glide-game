@@ -1,0 +1,13 @@
+title.en: Weathervane
+title.de: Wetterhahn
+title.id: Penunjuk Angin
+author: Glimmerglide contributors
+---
+#######
+#.....#
+#O.*..#
+#.#^.##
+#....@#
+#*#.<.#
+#>.*..#
+#######

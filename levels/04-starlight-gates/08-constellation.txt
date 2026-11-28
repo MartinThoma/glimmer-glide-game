@@ -1,0 +1,16 @@
+title.en: Constellation
+title.de: Sternbild
+title.id: Rasi Bintang
+author: Glimmerglide contributors
+---
+#########
+#.1.#..1#
+#......O#
+#...*#*.#
+#.#@....#
+#...*v..#
+#...#...#
+##.....##
+#.#.....#
+#.<#..###
+#########

@@ -1,0 +1,16 @@
+title.en: Snowdrift
+title.de: Schneewehe
+title.id: Timbunan Salju
+hint.en: Snow is sticky: Glim stops right on it.
+hint.de: Schnee ist griffig: Glim bleibt direkt darauf stehen.
+hint.id: Salju itu lengket: Glim langsung berhenti di atasnya.
+author: Glimmerglide contributors
+---
+#######
+#.....#
+#@.*O.#
+##....#
+#..#.*#
+#.#...#
+#.##..#
+#######

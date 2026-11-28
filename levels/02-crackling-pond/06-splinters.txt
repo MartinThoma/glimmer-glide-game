@@ -1,0 +1,15 @@
+title.en: Splinters
+title.de: Splitter
+title.id: Serpihan
+author: Glimmerglide contributors
+---
+########
+#...@.##
+##*...O#
+#...=..#
+#:..#..#
+##..#*.#
+##.:=..#
+#...*=.#
+#=:.=#.#
+########

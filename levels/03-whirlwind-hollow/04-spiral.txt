@@ -1,0 +1,14 @@
+title.en: Spiral
+title.de: Spirale
+title.id: Spiral
+author: Glimmerglide contributors
+---
+#######
+#...#.#
+#*<.:##
+#..#..#
+##.#*@#
+##...O#
+##....#
+#....*#
+#######

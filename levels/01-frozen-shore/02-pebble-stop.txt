@@ -1,0 +1,15 @@
+title.en: Pebble Stop
+title.de: Kieselstopp
+title.id: Hentian Kerikil
+hint.en: Stuck? Undo (Z) or restart (R) at any time. Fewer moves earn more stars.
+hint.de: Festgefahren? Rückgängig (Z) oder Neustart (R) geht jederzeit. Weniger Züge bringen mehr Sterne.
+hint.id: Buntu? Urungkan (Z) atau ulangi (R) kapan saja. Semakin sedikit langkah, semakin banyak bintang.
+author: Glimmerglide contributors
+---
+######
+##...#
+#*@.O#
+#....#
+#*...#
+##...#
+######

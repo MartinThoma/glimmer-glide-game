@@ -1,0 +1,13 @@
+title.en: One-Way Bridge
+title.de: Einbahnbrücke
+title.id: Jembatan Satu Arah
+author: Glimmerglide contributors
+---
+#######
+#.##..#
+##..#=#
+#..@=.#
+#....##
+#.O...#
+##*.=*#
+#######

@@ -1,0 +1,14 @@
+title.en: Cold Water
+title.de: Kaltes Wasser
+title.id: Air Dingin
+author: Glimmerglide contributors
+---
+########
+#~#.~~.#
+#...#.*#
+##.....#
+#.....*#
+#.....##
+#..*@..#
+##..O..#
+########

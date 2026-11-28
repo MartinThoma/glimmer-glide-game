@@ -1,0 +1,15 @@
+title.en: Whispering Reeds
+title.de: Flüsterndes Schilf
+title.id: Alang-alang Berbisik
+author: Glimmerglide contributors
+---
+########
+#.*...##
+##.*..@#
+#...O..#
+#..*.#.#
+#.:.#..#
+#.:....#
+#.#..###
+#....*.#
+########

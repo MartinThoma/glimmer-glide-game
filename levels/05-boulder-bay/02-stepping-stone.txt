@@ -1,0 +1,13 @@
+title.en: Stepping Stone
+title.de: Trittstein
+title.id: Batu Pijakan
+author: Glimmerglide contributors
+---
+#######
+#...@##
+#...*.#
+##..#*#
+#O.~..#
+#....B#
+#.....#
+#######

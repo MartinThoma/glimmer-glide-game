@@ -1,0 +1,13 @@
+title.en: Quiet Cove
+title.de: Stille Bucht
+title.id: Teluk Sunyi
+author: Glimmerglide contributors
+---
+#######
+#:.*.O#
+##....#
+##...:#
+#....##
+#..*..#
+#:..#@#
+#######

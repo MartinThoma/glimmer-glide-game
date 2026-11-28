@@ -1,0 +1,14 @@
+title.en: Long Way Round
+title.de: Der lange Umweg
+title.id: Jalan Memutar
+author: Glimmerglide contributors
+---
+########
+#..#.###
+#..*..@#
+#.....O#
+#.....##
+#.#.#..#
+#.....##
+#*.....#
+########

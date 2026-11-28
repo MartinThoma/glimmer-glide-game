@@ -1,0 +1,13 @@
+title.en: Crosswind
+title.de: Seitenwind
+title.id: Angin Silang
+author: Glimmerglide contributors
+---
+#######
+#O*...#
+####<.#
+#..*@##
+#.....#
+#.....#
+###...#
+#######

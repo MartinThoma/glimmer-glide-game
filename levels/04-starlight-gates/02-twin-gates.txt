@@ -1,0 +1,13 @@
+title.en: Twin Gates
+title.de: Zwillingstore
+title.id: Gerbang Kembar
+author: Glimmerglide contributors
+---
+#######
+#..#.*#
+#.O1@.#
+#.....#
+##....#
+##.#.##
+#1...*#
+#######

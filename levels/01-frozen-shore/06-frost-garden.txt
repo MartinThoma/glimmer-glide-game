@@ -1,0 +1,14 @@
+title.en: Frost Garden
+title.de: Frostgarten
+title.id: Taman Embun Beku
+author: Glimmerglide contributors
+---
+#######
+#.#..##
+#*....#
+#.....#
+#.:*.@#
+#..#..#
+##....#
+##*.O.#
+#######

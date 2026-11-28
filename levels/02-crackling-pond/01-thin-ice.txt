@@ -1,0 +1,15 @@
+title.en: Thin Ice
+title.de: Dünnes Eis
+title.id: Es Tipis
+hint.en: Cracked ice breaks behind Glim. Never slide back into the water!
+hint.de: Rissiges Eis bricht hinter Glim. Rutsch nie zurück ins Wasser!
+hint.id: Es retak pecah di belakang Glim. Jangan meluncur kembali ke air!
+author: Glimmerglide contributors
+---
+######
+#@.O##
+#.==.#
+#..*.#
+##...#
+#.#==#
+######

@@ -1,0 +1,16 @@
+title.en: Last Crossing
+title.de: Letzte Überquerung
+title.id: Penyeberangan Terakhir
+author: Glimmerglide contributors
+---
+#########
+#....#.##
+#.#.=.==#
+#...#.*O#
+#*##....#
+#.#...*.#
+#=.#...##
+#..#.#..#
+#...@...#
+#.....#=#
+#########

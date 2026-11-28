@@ -1,0 +1,17 @@
+name: Idea
+description: Suggest a mechanic, feature or improvement.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: Please check docs/IDEAS.md first – it also lists ideas that were rejected and why.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it make the game better?

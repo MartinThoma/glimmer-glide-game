@@ -1,0 +1,15 @@
+title.en: North Wind
+title.de: Nordwind
+title.id: Angin Utara
+author: Glimmerglide contributors
+---
+########
+#..=.#.#
+#..=...#
+#.=...*#
+##@#..O#
+#.....*#
+#.*#v..#
+#......#
+#.^...##
+########

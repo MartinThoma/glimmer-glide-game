@@ -1,0 +1,12 @@
+title.en: Twin Sparks
+title.de: Zwillingsfunken
+title.id: Percikan Kembar
+author: Glimmerglide contributors
+---
+######
+##...#
+#.*..#
+#.#..#
+#*@..#
+#...O#
+######

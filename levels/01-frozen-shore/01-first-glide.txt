@@ -1,0 +1,13 @@
+title.en: First Glide
+title.de: Erstes Gleiten
+title.id: Luncuran Pertama
+hint.en: Swipe or use the arrow keys. Glim slides until something stops it. Collect every spark, then stop on the lantern.
+hint.de: Wische oder nutze die Pfeiltasten. Glim rutscht, bis etwas im Weg ist. Sammle alle Funken und halte dann auf der Laterne an.
+hint.id: Usap layar atau gunakan tombol panah. Glim meluncur sampai ada yang menghalangi. Kumpulkan semua percikan, lalu berhenti di lentera.
+author: Glimmerglide contributors
+---
+#######
+#@....#
+#####.#
+#O.*..#
+#######

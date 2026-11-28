@@ -1,0 +1,13 @@
+title.en: Careful Steps
+title.de: Vorsichtige Schritte
+title.id: Langkah Hati-hati
+author: Glimmerglide contributors
+---
+#######
+#.*@..#
+#...#.#
+#O*.=.#
+#.=.#.#
+#=...=#
+#..##=#
+#######
