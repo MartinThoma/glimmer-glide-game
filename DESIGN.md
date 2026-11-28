@@ -46,9 +46,19 @@ Glim stands on a grid. A **move** is one of up / right / down / left. Glim then 
 
 A move that changes nothing (bumping straight away) is not counted.
 
+**Enemies** are small cold creatures; if one touches Glim, Glim's light goes out (*snuffed*): the attempt is over, undo or restart. All of them float (over water, snow, arrows and gates), patrol in a straight line starting to the right (↔) or downwards (↕), and turn around at rock, stones and the board edge. Pushed stones stop in front of them. Each kind has its own sense of time:
+
+- **Gloom wisp** (`w`/`W`): moves one tile for every tile Glim glides. It touches Glim when both end a tile step on the same tile or swap tiles. When Glim stands still, so does the wisp, so timing means choosing how far to slide.
+- **Frost moth** (`m`/`M`): flutters one tile after each move, however far Glim glided (pushing a stone counts as a move). Glim is snuffed by sliding onto it or when it flutters onto Glim. A winning move ends the level before moths move.
+- **Drift shade** (`s`/`S`): glides on its own at 1.5 tiles per second, all the time while the level is being played, also during slides. It touches Glim within 0.62 tiles. After undo it cannot touch Glim for 0.8 s; restart puts it back at its start. Shades float over stones.
+
+A dotted line shows every enemy's patrol, so routes can be planned.
+
 **Stones** slide over ice, cracked ice (without breaking it) and snow (where they stop). They stop in front of rock, other stones, sparks, lanterns, arrows and gates. A stone entering **water** sinks and freezes that water into ice, which builds a bridge.
 
-Design constraint: the full game state is *Glim's position + collected sparks + broken ice + filled water + stone positions*. It is finite and small, so breadth-first search can always find the optimal solution. New mechanics must keep it that way: no timers, no randomness, no hidden state.
+Design constraint: the full game state is *Glim's position + collected sparks + broken ice + filled water + stone positions + wisp and moth positions and headings*. It is finite and small, so breadth-first search can always find the optimal solution. New mechanics must keep it that way: no timers, no randomness, no hidden state.
+
+**The one exception is the drift shade**, added on the owner's request for real-time timing. The engine and solver ignore shades, so par and hints still exist (the par route just needs good timing). `tests/shade-timing.test.mjs` replays the par route of every shipped shade level at game speed and checks that each slide has a safe moment. Real-time levels exclude some players, so they never block progress: they sit at the end of their world, and a world unlocks after 60% of the previous one.
 
 ## Scoring and progression
 
@@ -84,7 +94,7 @@ What makes a good Glimmerglide level:
 - **No pixel hunting.** Every tile should be readable at a glance.
 - **Difficulty curve per world:** about par 3–5 in the first two levels, rising to 11–14 in the last.
 
-The initial 42 levels were proposed by the generator (seeded, deterministic), filtered by the "feature matters" check, and named and translated by hand. They are ordinary files now; edit them like any other level.
+The initial 42 levels were proposed by the generator (seeded, deterministic), filtered by the "feature matters" check, and named and translated by hand. They are ordinary files now; edit them like any other level. The six enemy levels of *Twilight Fen* were made by trying every enemy placement on hand-made layouts (keeping those where the enemy changes par) and, for drift shades, by hand.
 
 ## Visual design
 
@@ -97,11 +107,11 @@ The initial 42 levels were proposed by the generator (seeded, deterministic), fi
 | Night background | `#070d1f` → `#0b1530` |
 | Surfaces | `#13224a`, `#1c3163` |
 | Ice | `#cfe9f7`, `#c4e3f4`, `#d8eefa`, `#bfdff2` (varied per tile) |
-| Rock / rim | `#46557a` / `#22335f` |
+| Rock / rim | `#a9a7a2` (light, slightly warm grey; stones stay cool blue-grey) / `#22335f` |
 | Glow (Glim, sparks, primary) | `#ffd36b`, `#ffb347` |
 | Star gates | `#b48cff` (hue shifts per number) |
 | Wind | `#2f8f9d` |
-| Water | `#0f3f63` |
+| Water | `#3a82b4` |
 | Danger text | `#ff7a85` |
 
 **Art rules:**
@@ -109,8 +119,13 @@ The initial 42 levels were proposed by the generator (seeded, deterministic), fi
 - Everything is drawn with Canvas 2D paths. No bitmaps, which keeps it sharp at any DPI and free of licensing questions.
 - Soft, rounded shapes; no outlines thicker than needed; gentle idle animation (pulsing sparks, rippling water, drifting wind chevrons, rotating gate rings).
 - Rocks on the board edge are drawn as a calm rim instead of individual boulders, so the outline of the lake stays readable.
-- **Glim** is a round, warm orb with a small flame tuft, two eyes that look in the direction of travel, blush cheeks and an occasional blink. Glim squashes and stretches when sliding and bumping. Glim has no gender; refer to Glim by name or as "they".
+- **Glim** is a round, warm orb with a two-layer flame on top that flickers and trails behind when Glim slides. A soft highlight and a warmer lower half give the orb volume. Two eyes with small catchlights look in the direction of travel; blush cheeks, an occasional blink, a small "oh" mouth while whooshing across the ice and a smile when happy. Glim squashes and stretches when sliding and bumping, and their warm light shows on the ice below. Glim has no gender; refer to Glim by name or as "they".
+- **Lantern:** a roofed lantern with a finial and ring handle, glass panes, a candle on a base plate with small feet. Unlit, the glass is a cool violet and the wick is dark; lit, the glass glows and a small flame flickers.
+- **Water** is a clear blue patch of open lake with rain falling on it: drops land at changing places and send out fading rings. Wherever water meets ice or rock there is an ice ledge with a soft shadow. Falling in, breaking ice and sinking a stone send out a larger ring (left out with reduced motion).
+- Small details (catchlights, mouth, glass bars, finial, glints) are only drawn at tile sizes where they stay readable (about 28 px for Glim and the lantern, 20 px for water glints).
 - Typography: system UI fonts. Display text prefers `ui-rounded` where available.
+
+- **Enemies** have distinct silhouettes so the three timings are easy to tell apart: the *gloom wisp* is a small indigo ghost with a rippling hem and pale cyan eyes; the *frost moth* has pale icy wings that flap; the *drift shade* is a dark violet puff of smoke with a trail and glowing eyes. Their eyes look the way they move.
 
 **Start screen** (`src/js/ui/home-scene.js`, `src/js/ui/home-demo.js`):
 
@@ -125,7 +140,11 @@ The initial 42 levels were proposed by the generator (seeded, deterministic), fi
 
 - All sound is synthesized with the Web Audio API (see `src/js/ui/audio.js`). There are no audio files.
 - Sounds are short, soft and pitched to a major pentatonic scale, so any combination sounds pleasant. Collecting sparks climbs the scale and the last spark plays a chord.
-- Music is optional (off by default): a generative random walk of bell tones through a soft echo. It never repeats exactly and never loops audibly.
+- **Cracking ice** is built sample by sample rather than from filtered noise (which sounded electronic): a front-loaded cluster of tiny impulses, the fracture running through the ice, rings a few short brittle resonances; a low thunk from the plate and a brief tinkle of shards follow. Each crack is generated fresh, so no two sound the same, and they are normalized by energy so they stay equally loud. About 0.25 s. When Glim crosses several cracked tiles in one slide, cracks that follow within 150 ms are lighter, so the run sounds like one long fracture.
+- **Splash:** a soft impact, a wash of falling noise, a low plunk, then bubbles that rise in pitch as they surface and a couple of late droplets. The main body is over before the "Glim fell in" dialog opens.
+- **Listening without playing:** `make sounds` renders every effect offline to `sounds-preview/*.wav` and prints peak and RMS levels. Keep new effects within about 6 dB of `collect` and `bump`, and well below clipping; a browser test checks that every effect is audible and does not clip.
+- **Snuffed:** a soft breathy puff with a falling tone, like a candle being blown out.
+- Music is optional (off by default; the music button in every level switches it quickly) and stays in the background. **Each world has its own theme:** chords, melody notes, bar length and brightness, plus one signature layer: water drops in *Crackling Pond*, a slow wind in *Whirlwind Hollow*, high sparkles in *Starlight Gates*, a warmer, lower register in *Boulder Bay*, and a low drone under minor chords in *Twilight Fen*. Menus and daily or shared levels use the default theme. The default theme: slow, quiet pad chords (E add9, C♯m7, A add9, B sus4) that swell in and fade into each other every 9 seconds, and now and then a single soft note from the E major pentatonic scale on top, through a gentle echo. `make sounds` renders 30 seconds of every theme to `sounds-preview/music-<theme>.wav`.
 - Audio starts only after a user gesture (browser autoplay rules) and pauses when the app is hidden.
 
 ## UX, accessibility, languages
@@ -163,4 +182,4 @@ Browser
 2. If the build id differs, it registers `sw.js?v=<new id>` with `updateViaCache: 'none'`.
 3. The new service worker downloads every file as `file?v=<new id>` into a new cache, calls `skipWaiting()` and `clients.claim()`, and deletes old caches.
 4. On `controllerchange`, the page reloads at once if the player is in a menu or has not made a move yet. Otherwise it shows an "Update ready" toast and reloads when the player leaves the level or restarts it.
-5. After the reload, a toast confirms "Updated to version X". Settings show version, commit and build time, with a "Check for updates" button.
+5. After the reload, a toast confirms "Updated to version X". The *About & updates* screen (the "About · v…" link at the bottom of the start screen) shows version, commit and build time, checks for updates when it opens, and has a "Check for updates" button and links to GitHub.

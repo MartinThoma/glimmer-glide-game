@@ -794,8 +794,8 @@ function drawBoulder(context, x, y, tile) {
   context.ellipse(x, y + tile * 0.04, width * 1.1, width * 0.32, 0, 0, Math.PI * 2);
   context.fill();
   const body = context.createLinearGradient(x, y - rise, x, y);
-  body.addColorStop(0, '#5a6a93');
-  body.addColorStop(1, '#27324f');
+  body.addColorStop(0, '#a2a1a3');
+  body.addColorStop(1, '#5c5c63');
   context.fillStyle = body;
   context.beginPath();
   context.moveTo(x - width, y);

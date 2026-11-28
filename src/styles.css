@@ -298,7 +298,25 @@ svg { display: block; }
   transition: transform 200ms var(--ease-out);
 }
 .menu-play-icon svg { width: 22px; height: 22px; fill: #2b1600; }
-.home-version { grid-row: 4; color: var(--text-muted); font-size: 0.75rem; opacity: 0.6; }
+.home-version {
+  grid-row: 4;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+  opacity: 0.75;
+  touch-action: manipulation;
+}
+@media (pointer: coarse) {
+  .home-version { min-block-size: 44px; min-inline-size: 44px; justify-content: center; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .home-version:hover { opacity: 1; text-decoration: underline; }
+}
 
 @media (hover: hover) and (pointer: fine) {
   .menu .button:hover { transform: translateY(-2px); }
@@ -464,14 +482,23 @@ svg { display: block; }
 .controls {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   padding: 8px 16px 14px;
 }
+/* Four controls share the row; on narrow phones they shrink evenly so that
+   long labels ("Rückgängig") still fit. */
+.controls .control { flex: 1 1 0; max-width: 96px; white-space: nowrap; }
+@media (max-width: 400px) {
+  .controls { gap: 6px; padding-inline: 12px; }
+  .controls .control { min-width: 0; padding-inline: 4px; font-size: 0.75rem; }
+}
+/* The music button shows a struck-through note while music is off. */
+#game-music[aria-pressed="true"] .icon-off { display: none; }
 .control {
   display: grid;
   justify-items: center;
   gap: 3px;
-  min-width: 84px;
+  min-width: 72px;
   min-height: 56px;
   padding: 8px 10px;
   border-radius: var(--radius-m);

@@ -1,0 +1,15 @@
+title.en: Drifting Shade
+title.de: Treibender Schatten
+title.id: Bayangan Hanyut
+hint.en: Drift shades glide on their own, all the time. Wait for the gap, then go.
+hint.de: Treibschatten gleiten von selbst, die ganze Zeit. Warte auf die Lücke, dann los.
+hint.id: Bayangan hanyut meluncur sendiri, terus-menerus. Tunggu celahnya, lalu pergi.
+author: Glimmerglide contributors
+---
+#########
+#@......#
+#.#####.#
+#s......#
+#.#####.#
+#*.....O#
+#########

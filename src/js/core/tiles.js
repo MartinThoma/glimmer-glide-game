@@ -64,9 +64,22 @@ export const TILES = Object.freeze(
  */
 export const PLACEMENT_SYMBOLS = Object.freeze({ start: '@', block: 'B' });
 
+/**
+ * Enemies also stand on ice in level files (see core/enemies.js). Lowercase
+ * letters patrol left and right, uppercase letters up and down.
+ */
+export const ENEMY_SYMBOLS = Object.freeze({
+  w: Object.freeze({ kind: 'wisp', axis: 'horizontal' }),
+  W: Object.freeze({ kind: 'wisp', axis: 'vertical' }),
+  m: Object.freeze({ kind: 'moth', axis: 'horizontal' }),
+  M: Object.freeze({ kind: 'moth', axis: 'vertical' }),
+  s: Object.freeze({ kind: 'shade', axis: 'horizontal' }),
+  S: Object.freeze({ kind: 'shade', axis: 'vertical' }),
+});
+
 /** Order in which the editor palette offers tiles. */
 export const PALETTE = Object.freeze([
-  '.', '#', ':', '*', 'O', '@', '=', '~', 'B', '^', '>', 'v', '<', '1', '2', '3', ' ',
+  '.', '#', ':', '*', 'O', '@', '=', '~', 'B', '^', '>', 'v', '<', '1', '2', '3', 'w', 'W', 'm', 'M', 's', 'S', ' ',
 ]);
 
 /**
@@ -78,5 +91,5 @@ export function getTile(symbol) {
 }
 
 export function isKnownSymbol(symbol) {
-  return symbol in TILES || symbol === PLACEMENT_SYMBOLS.start || symbol === PLACEMENT_SYMBOLS.block;
+  return symbol in TILES || symbol === PLACEMENT_SYMBOLS.start || symbol === PLACEMENT_SYMBOLS.block || symbol in ENEMY_SYMBOLS;
 }

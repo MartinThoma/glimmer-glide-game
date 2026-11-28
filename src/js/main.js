@@ -12,7 +12,7 @@ import { BUILD } from './version.js';
 import { getAssetUrl, getRepositoryUrl } from './ui/assets.js';
 import { loadLanguage, translate, applyTranslations, getLanguage, getLanguageNames, LANGUAGES } from './ui/i18n.js';
 import * as storage from './ui/storage.js';
-import { unlockAudio, setSoundEnabled, setMusicEnabled, setAudioSuspended, playSound } from './ui/audio.js';
+import { unlockAudio, setSoundEnabled, setMusicEnabled, setMusicTheme, setAudioSuspended, playSound } from './ui/audio.js';
 import { createGameView } from './ui/game-view.js';
 import { createEditor } from './ui/editor.js';
 import { createHomeScene } from './ui/home-scene.js';
@@ -70,7 +70,12 @@ async function start() {
     callbacks: {
       handleChange: updateGameHud,
       handleWin: showWin,
-      handleFall: () => getElement('#fall-dialog').showModal(),
+      handleLost: (state) => {
+        const snuffed = state.status === 'snuffed';
+        getElement('#fall-title').textContent = translate(snuffed ? 'game.snuffedTitle' : 'game.fallenTitle');
+        getElement('#fall-text').textContent = translate(snuffed ? 'game.snuffedText' : 'game.fallenText');
+        getElement('#fall-dialog').showModal();
+      },
       handleAction: (name) => {
         if (name === 'back') globalThis.location.hash = getGameBackHref();
         if (name === 'hint') showHint();
@@ -127,6 +132,8 @@ function route() {
       return showScreen('editor', startEditor);
     case 'settings':
       return showScreen('settings', renderSettings);
+    case 'about':
+      return showScreen('about', renderAbout);
     default:
       globalThis.location.replace('#/');
       return undefined;
@@ -137,6 +144,7 @@ function showScreen(name, render) {
   if (app.screen === 'game' && name !== 'game') app.gameView.stop();
   if (app.screen === 'editor' && name !== 'editor') app.editor?.stop();
   if (name !== 'home') app.homeScene?.stop();
+  if (name !== 'game') setMusicTheme('default');
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   app.screen = name;
   for (const section of document.querySelectorAll('[data-screen]')) {
@@ -162,7 +170,9 @@ function renderHome() {
     : streak > 0
       ? translate('daily.streak', { count: streak })
       : '';
-  getElement('#home-version').textContent = `v${BUILD.version}`;
+  const version = getElement('#home-version');
+  version.textContent = `${translate('home.about')} · v${BUILD.version}`;
+  version.setAttribute('aria-label', translate('home.versionLabel', { version: BUILD.version }));
   playHomeEntrance();
   app.homeScene ??= createHomeScene(getElement('#home-backdrop'), { getLayout: getHomeLayout });
   app.homeScene.start();
@@ -422,9 +432,17 @@ function startSession(session) {
   getElement('#game-back').href = getGameBackHref();
   app.gameView.load(session.level);
   app.gameView.start();
+  // Each world has its own music theme.
+  setMusicTheme(session.kind === 'campaign' ? session.entry.packId : 'default');
+  updateMusicButton();
   hideHintBubble();
   if (session.hint) showHintBubble(session.hint, 9000);
   applyPendingUpdate();
+}
+
+/** Quick music switch in the level, kept in sync with the setting. */
+function updateMusicButton() {
+  getElement('#game-music').setAttribute('aria-pressed', String(storage.getSettings().music));
 }
 
 function getGameBackHref() {
@@ -453,6 +471,14 @@ function bindGameControls() {
     applyPendingUpdate();
   });
   getElement('#game-hint').addEventListener('click', () => showHint());
+  getElement('#game-music').addEventListener('click', () => {
+    const music = !storage.getSettings().music;
+    storage.updateSettings({ music });
+    unlockAudio();
+    setMusicEnabled(music);
+    getElement('#settings-music').checked = music;
+    updateMusicButton();
+  });
   getElement('#fall-undo').addEventListener('click', () => {
     getElement('#fall-dialog').close();
     app.gameView.undo();
@@ -631,12 +657,18 @@ async function renderSettings() {
   select.value = settings.language;
   getElement('#settings-sound').checked = settings.sound;
   getElement('#settings-music').checked = settings.music;
-  getElement('#settings-version').textContent = translate('settings.version', { version: BUILD.version });
-  getElement('#settings-build').textContent = translate('settings.build', {
+}
+
+/** Version, updates, install and the about text: a screen of its own. */
+function renderAbout() {
+  getElement('#about-version').textContent = translate('settings.version', { version: BUILD.version });
+  getElement('#about-build').textContent = translate('settings.build', {
     commit: BUILD.commit,
     date: BUILD.builtAt ? new Date(BUILD.builtAt).toLocaleString(getLanguage()) : '–',
   });
   updateInstallUi();
+  // Opening this screen is asking "is there anything new?", so check right away.
+  checkForUpdates();
 }
 
 function bindSettings() {
@@ -658,14 +690,20 @@ function bindSettings() {
     unlockAudio();
     setMusicEnabled(event.target.checked);
   });
-  getElement('#settings-check').addEventListener('click', () => checkForUpdates());
   getElement('#settings-reset').addEventListener('click', async () => {
     if (await askConfirmation(translate('settings.resetConfirm'))) {
       storage.resetProgress();
       showToast(translate('settings.resetDone'));
     }
   });
-  for (const link of document.querySelectorAll('.source-link')) link.href = getRepositoryUrl();
+  const repository = getRepositoryUrl();
+  for (const link of document.querySelectorAll('.source-link')) link.href = repository;
+  // Commit history rather than this build's commit: local builds use ids
+  // like "dev" that do not exist on GitHub.
+  getElement('#about-check').addEventListener('click', () => checkForUpdates());
+  const changes = getElement('#about-changes');
+  changes.hidden = repository === 'https://github.com/';
+  changes.href = `${repository}/commits/main`;
 }
 
 function setUpInstall() {
@@ -678,7 +716,7 @@ function setUpInstall() {
     app.installPrompt = null;
     updateInstallUi();
   });
-  getElement('#settings-install').addEventListener('click', async () => {
+  getElement('#about-install').addEventListener('click', async () => {
     if (!app.installPrompt) return;
     app.installPrompt.prompt();
     await app.installPrompt.userChoice.catch(() => null);
@@ -689,8 +727,8 @@ function setUpInstall() {
 
 function updateInstallUi() {
   const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const button = getElement('#settings-install');
-  const note = getElement('#settings-install-note');
+  const button = getElement('#about-install');
+  const note = getElement('#about-install-note');
   button.hidden = installed || !app.installPrompt;
   const isIosSafari = 'standalone' in navigator && !installed;
   note.hidden = !installed && !isIosSafari;
@@ -705,11 +743,11 @@ function setUpUpdates() {
     if (getElement('#win-dialog').open) return false;
     const state = app.gameView.getState();
     // A win is shown with a short delay; never reload before the dialog.
-    return !state || state.moves === 0 || state.status === 'fallen';
+    return !state || state.moves === 0 || state.status === 'fallen' || state.status === 'snuffed';
   });
   let toastShown = false;
   onUpdateStatus(({ state, remote }) => {
-    const label = getElement('#settings-update-status');
+    const label = getElement('#about-update-status');
     const messages = {
       checking: translate('settings.updateChecking'),
       latest: translate('settings.updateLatest'),

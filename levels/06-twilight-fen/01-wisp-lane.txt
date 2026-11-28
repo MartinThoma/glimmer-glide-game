@@ -1,0 +1,15 @@
+title.en: Wisp Lane
+title.de: Wichtgasse
+title.id: Lorong Kunang
+hint.en: Gloom wisps move one tile for every tile Glim glides. When Glim stands still, so do they.
+hint.de: Dämmerwichte bewegen sich ein Feld für jedes Feld, das Glim rutscht. Steht Glim still, stehen sie auch.
+hint.id: Kunang kelam bergerak satu petak untuk setiap petak yang dilalui Glim. Saat Glim diam, mereka juga diam.
+author: Glimmerglide contributors
+---
+#########
+#@......#
+#W##.##.#
+#.......#
+#.##.##.#
+#*.....O#
+#########

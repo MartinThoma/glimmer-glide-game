@@ -49,9 +49,12 @@ author: Your Name
 | `*` | spark | `^ > v <` | wind arrows |
 | `O` | lantern | `1`–`9` | star gates (exactly two of each number) |
 | `@` | Glim's start (exactly one) | space | empty / outside the board |
+| `w` / `W` | gloom wisp, patrols ↔ / ↕ (on ice) | `m` / `M` | frost moth, patrols ↔ / ↕ (on ice) |
+| `s` / `S` | drift shade, patrols ↔ / ↕ (on ice) | | |
 
 Rules:
 
+- **Enemies** start moving right (↔) or down (↕) and turn around at rock, stones and the edge. Keep their patrols short: every enemy multiplies the states the solver must search (watch the `states` column of `make levels`). Levels with **drift shades** are checked by `tests/shade-timing.test.mjs`, which replays the par route at game speed and needs a safe moment for every slide; keep stones out of shade levels (shades float over them).
 - The board is at most 20×20 tiles. Keep phone screens in mind: **9 wide × 11 high or smaller** works best.
 - Surround the playing area with rock (`#`). Rocks on the border are drawn as the lake's rim.
 - Titles and hints need `en`, `de` and `id`. If you cannot translate, write English and say so in the pull request; someone will help.
@@ -77,6 +80,12 @@ New world? Create `levels/NN-name/pack.json` with `title` and `description` in a
 4. **Text:** add `tiles.<id>` to every locale file. Add the symbol to `PALETTE` so the editor offers it.
 5. **Docs:** add a row to the tile tables in README.md, CONTRIBUTING.md and DESIGN.md.
 6. **Levels:** introduce the tile with at least one gentle level, ideally with a hint.
+
+## Change or add a sound
+
+- Sounds are recipes in `src/js/ui/audio.js` (oscillators and filtered noise); there are no audio files. Add new names to `SOUND_NAMES`.
+- `make sounds` renders every effect (plus a crack run and 36 s of music) to `sounds-preview/*.wav`, so you can listen in any audio player, and prints peak and RMS levels. Keep a new sound within about 6 dB of `collect` and `bump`.
+- `make e2e` checks that every effect is audible and does not clip.
 
 ## Change code
 

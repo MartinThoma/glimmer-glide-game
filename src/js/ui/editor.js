@@ -6,7 +6,7 @@
 
 import { parseLevel, encodeLevelForUrl, getGridRows, MAX_SIZE, MIN_SIZE } from '../core/level.js';
 import { solveLevel } from '../core/solver.js';
-import { getTile, PALETTE } from '../core/tiles.js';
+import { getTile, PALETTE, ENEMY_SYMBOLS } from '../core/tiles.js';
 import { createBoardRenderer } from './renderer.js';
 import { drawTileIcon } from './tile-art.js';
 import { translate } from './i18n.js';
@@ -101,6 +101,10 @@ export function createEditor(elements, callbacks) {
   function getToolName(symbol) {
     if (symbol === '@') return translate('tiles.start');
     if (symbol === 'B') return translate('tiles.block');
+    if (symbol in ENEMY_SYMBOLS) {
+      const { kind, axis } = ENEMY_SYMBOLS[symbol];
+      return translate(`tiles.${kind}-${axis}`);
+    }
     const tile = getTile(symbol);
     if (tile.portal) return translate('tiles.portal', { number: tile.channel });
     return translate(`tiles.${tile.id}`);
@@ -189,7 +193,12 @@ export function createEditor(elements, callbacks) {
       const level = getValidLevel();
       if (!level) return;
       const solution = solveLevel(level, { maxStates: 300000 });
-      if (solution.solvable) showResult(translate('editor.solvable', { par: solution.par }), true);
+      if (solution.solvable) {
+        // Drift shades move in real time; the solver cannot judge their timing.
+        const shades = level.enemies.some((enemy) => enemy.kind === 'shade');
+        const message = translate('editor.solvable', { par: solution.par });
+        showResult(shades ? `${message} ${translate('editor.shadeTiming')}` : message, true);
+      }
       else showResult(translate(solution.truncated ? 'editor.truncated' : 'editor.unsolvable'), false);
     });
     elements.share.addEventListener('click', () => shareLink());
@@ -293,8 +302,14 @@ export function createEditor(elements, callbacks) {
     const width = getWidth();
     const symbols = rows.map((row) => row.padEnd(width, ' ')).join('').split('');
     const blocks = [];
+    const enemies = [];
     let glim = null;
     const tiles = symbols.map((symbol, index) => {
+      if (symbol in ENEMY_SYMBOLS) {
+        const { kind, axis } = ENEMY_SYMBOLS[symbol];
+        enemies.push({ kind, x: index % width, y: Math.floor(index / width), dx: axis === 'horizontal' ? 1 : 0, dy: axis === 'vertical' ? 1 : 0 });
+        return '.';
+      }
       if (symbol === '@') {
         glim = { x: index % width, y: Math.floor(index / width), dx: 0, dy: 1 };
         return '.';
@@ -305,7 +320,7 @@ export function createEditor(elements, callbacks) {
       }
       return symbol;
     });
-    renderer.render({ tiles, blocks, glim, lit: true, particles: [], cursor }, now / 1000);
+    renderer.render({ tiles, blocks, glim, enemies, lit: true, particles: [], cursor }, now / 1000);
     frame = requestAnimationFrame(tick);
   }
 

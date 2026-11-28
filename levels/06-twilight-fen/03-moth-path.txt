@@ -1,0 +1,15 @@
+title.en: Moth Path
+title.de: Mottenpfad
+title.id: Jalur Ngengat
+hint.en: Frost moths flutter one tile after every move, however far Glim glides. Even a tiny move lets them pass.
+hint.de: Frostmotten flattern nach jedem Zug ein Feld, egal wie weit Glim rutscht. Schon ein winziger Zug lässt sie vorbeiziehen.
+hint.id: Ngengat beku mengepak satu petak setelah setiap langkah, sejauh apa pun Glim meluncur. Langkah kecil pun membuat mereka lewat.
+author: Glimmerglide contributors
+---
+#########
+#@......#
+#.##.##.#
+#.......#
+#.##.##.#
+#*..m..O#
+#########

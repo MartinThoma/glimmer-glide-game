@@ -86,6 +86,50 @@ Status: ✅ done · 🟡 backlog · ❌ rejected
 | ❌ | `mix-blend-mode: plus-lighter` for the aurora | Cost about 30 % of the frame rate in software-rendered Chrome at 1920×1080; normal blending looks the same on the dark sky. |
 | ❌ | Light theme for the start screen | The game is a night scene by design (`color-scheme: dark`). |
 
+## Graphics and sound polish (2026-11-28)
+
+| Status | Idea | Notes |
+| --- | --- | --- |
+| ❌ | Water with continuous swell lines and glints (1.2.0 draft) | Owner feedback: too dark, and the wave pattern looked odd. Replaced by a lighter lake with rain rings. |
+| ✅ | Lighter water with rain rings and ice ledges | Owner's suggestion ("a lake in which it rains"). Ledges are worked out from the current tiles every frame, because ice breaks and stones freeze water during play. |
+| ✅ | Ripple rings when Glim falls in, ice breaks or a stone sinks | Left out with reduced motion. |
+| ❌ | Ice crack from filtered noise bursts plus the falling "pew" of lake ice (1.2.0 draft) | Owner feedback: "horrible, not realistic". The pew is physically real for big lake ice but sounds like a laser in a game. |
+| ✅ | Ice crack synthesized sample by sample (impulse cluster through short resonances, thunk, shard tinkle) | See DESIGN.md → Audio design. |
+| ✅ | Splash with rising bubbles | Synthesized; see DESIGN.md → Audio design. |
+| ❌ | Generative bell random walk as music | Owner feedback: annoying. Replaced by quiet pad chords with sparse soft notes. |
+| ❌ | Vertical bars on the lantern glass | Owner feedback: the candle is nice, the bars are not. |
+| ✅ | Lighter grey rocks | Owner feedback. Kept warm-grey and irregular so they still differ from the cool, rounded pushable stones. |
+| ✅ | Separate *About & updates* screen | Owner feedback: version, updates, GitHub and about text should not be mixed with settings. |
+| ✅ | `make sounds`: render every effect to WAV with peak/RMS levels | Sounds are code, so contributors otherwise have to play the game to hear a change. |
+| ✅ | "About · v…" link on the start screen | Opens the *About & updates* screen, which checks for updates when it opens and links to GitHub. |
+| 🟡 | Creaking sound when Glim slides onto cracked ice (before it breaks) | Would warn the player; needs an engine step for "entered cracked ice". |
+| 🟡 | Glim sitting *on top of* the lantern in the start-screen demo instead of hiding it | Glim currently covers most of the lantern at the end of the demo. |
+| ❌ | Recorded or library sound samples (e.g. CC0 ice recordings) | Binary assets need a licence decision; synthesized sounds keep everything original and tiny. |
+| ❌ | Linking "What's new" to the build's own commit | Local and test builds use ids like `dev` that do not exist on GitHub; the commit history always works. |
+| ❌ | Per-tile radial depth gradient on water | Left a visible blotch on every tile of a larger lake. |
+
+## Enemies (2026-11-28)
+
+| Status | Idea | Notes |
+| --- | --- | --- |
+| ✅ | Gloom wisp: moves one tile per tile Glim glides | Timing by slide length; solver-friendly. |
+| ✅ | Frost moth: flutters one tile per move | Timing by number of moves; solver-friendly. |
+| ✅ | Drift shade: real time | Owner wanted real-time timing as one of the kinds. Solver ignores it; a test checks shipped levels can be timed. |
+| ✅ | Dotted patrol lines | Players can plan instead of guessing. |
+| ✅ | Twilight Fen world (6 levels, two per kind) | Wisp and moth levels found by trying every enemy placement on hand-made layouts and keeping those where the enemy changes par. |
+| 🟡 | Enemies that chase Glim | Would need a deterministic chase rule; could get frustrating. |
+| 🟡 | Enemies that are scared of lit lanterns | Nice tie-in with the goal; needs care so levels stay solvable. |
+| 🟡 | A "wait" move for wisp and moth levels | Would make timing easier; changes the feel of all levels with enemies. |
+| ❌ | Making every enemy real time | Would remove par, stars by par, hints and level verification for those levels. |
+
+## Music (2026-11-28)
+
+| Status | Idea | Notes |
+| --- | --- | --- |
+| ✅ | A theme per world with one signature layer | Owner request. |
+| ✅ | Music button in the level footer | Owner request: switch music off quickly. |
+| 🟡 | Music that reacts to play (brighter when the lantern lights) | Small, would add to the cosy feel. |
+
 ## Technology
 
 | Status | Idea | Notes |

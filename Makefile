@@ -7,7 +7,7 @@ FEATURES ?= snow
 COUNT ?= 3
 
 .DEFAULT_GOAL := help
-.PHONY: help run build test levels check e2e install idea icons clean
+.PHONY: help run build test levels check e2e install idea icons clean sounds
 
 help: ## Show this help
 	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  make %-8s %s\n", $$1, $$2}'
@@ -35,6 +35,9 @@ install: node_modules ## Install the browser-test dependencies
 e2e: node_modules ## Run the browser tests (set PLAYWRIGHT_CHANNEL=chrome to use Google Chrome)
 	@node --test --test-concurrency=1 tests/e2e/*.test.mjs
 
+sounds: node_modules ## Render every sound effect to sounds-preview/*.wav and print their levels
+	@node tools/render-sounds.mjs
+
 idea: ## Propose new levels, e.g. make idea FEATURES=arrows,cracked COUNT=5
 	@node tools/generate-levels.mjs --features $(FEATURES) --count $(COUNT)
 
@@ -42,4 +45,4 @@ icons: ## Re-render the PNG icons from the SVG sources (needs rsvg-convert)
 	@./tools/make-icons.sh
 
 clean: ## Remove build output
-	@rm -rf dist
+	@rm -rf dist sounds-preview

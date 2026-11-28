@@ -14,7 +14,7 @@
  * padded with void (' ').
  */
 
-import { TILES, PLACEMENT_SYMBOLS, getTile, isKnownSymbol, DIRECTIONS } from './tiles.js';
+import { TILES, PLACEMENT_SYMBOLS, ENEMY_SYMBOLS, getTile, isKnownSymbol, DIRECTIONS } from './tiles.js';
 
 export const MAX_SIZE = 20;
 export const MIN_SIZE = 3;
@@ -42,6 +42,7 @@ export function parseLevel(text, id = 'custom') {
   const height = rows.length;
   const tiles = [];
   const blocks = [];
+  const enemies = [];
   let start = -1;
   let startCount = 0;
 
@@ -59,13 +60,16 @@ export function parseLevel(text, id = 'custom') {
       } else if (symbol === PLACEMENT_SYMBOLS.block) {
         blocks.push(index);
         tiles.push('.');
+      } else if (symbol in ENEMY_SYMBOLS) {
+        enemies.push(Object.freeze({ symbol, ...ENEMY_SYMBOLS[symbol], start: index }));
+        tiles.push('.');
       } else {
         tiles.push(symbol);
       }
     }
   });
 
-  const level = { id, width, height, tiles, start, blocks, meta };
+  const level = { id, width, height, tiles, start, blocks, enemies: Object.freeze(enemies), meta };
   const errors = validateLevel(level, { startCount });
   if (errors.length > 0) {
     throw new Error(errors.join(' '));
@@ -116,11 +120,12 @@ export function serializeLevel(level) {
   return header ? `${header}\n${HEADER_SEPARATOR}\n${grid}\n` : `${grid}\n`;
 }
 
-/** Return the grid rows of a level including `@` and `B` placements. */
+/** Return the grid rows of a level including `@`, `B` and enemy placements. */
 export function getGridRows(level) {
   const symbols = level.tiles.slice();
   if (level.start >= 0) symbols[level.start] = PLACEMENT_SYMBOLS.start;
   for (const block of level.blocks) symbols[block] = PLACEMENT_SYMBOLS.block;
+  for (const enemy of level.enemies ?? []) symbols[enemy.start] = enemy.symbol;
   const rows = [];
   for (let y = 0; y < level.height; y += 1) {
     rows.push(symbols.slice(y * level.width, (y + 1) * level.width).join('').replace(/\s+$/, ''));

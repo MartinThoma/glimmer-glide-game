@@ -31,7 +31,7 @@ export function solveLevel(level, { state = createInitialState(level), maxStates
     const current = states[head];
     for (const direction of DIRECTION_NAMES) {
       const result = applyMove(level, current, direction, portals);
-      if (!result.changed || result.state.status === 'fallen') continue;
+      if (!result.changed || result.state.status === 'fallen' || result.state.status === 'snuffed') continue;
       const key = createStateKey(result.state, dynamicIndices);
       if (visited.has(key)) continue;
       visited.add(key);
@@ -65,6 +65,8 @@ function createStateKey(state, dynamicIndices) {
   if (state.blocks.length > 0) {
     key += `|${state.blocks.slice().sort((a, b) => a - b).join(',')}`;
   }
+  // Position and heading: a patrol passes each tile twice, once each way.
+  for (const enemy of state.enemies ?? []) key += `|${enemy.pos}${enemy.dir[0]}`;
   return key;
 }
 

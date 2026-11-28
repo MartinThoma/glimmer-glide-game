@@ -26,7 +26,7 @@ A small, beautiful, free puzzle game that anyone can play on any device, offline
 | --- | --- |
 | Engine, solver, generator | Done, unit-tested |
 | Tiles | ice, rock, snow, spark, lantern, cracked ice, water, wind arrows, star gates, stones |
-| Content | 42 levels in 5 worlds, daily puzzle |
+| Content | 48 levels in 6 worlds (the sixth with enemies), daily puzzle |
 | Screens | home, worlds, levels, game, editor, settings, win/fall dialogs |
 | Languages | en, de, id |
 | PWA | manifest, icons, offline service worker, auto-update, version display |
@@ -63,6 +63,10 @@ Later (details and more in [docs/IDEAS.md](docs/IDEAS.md)):
 | 2026-11-28 | Unlimited undo, free hints, no lives | Cosy pillar; stars and par give the challenge | Hint cost, lives |
 | 2026-11-28 | MIT licence for everything incl. levels; DCO sign-off | One simple licence; contributors certify origin | Separate CC BY for content; CLA |
 | 2026-11-28 | Initial levels generated with a seeded generator + "feature matters" filter, then named/translated by hand | Fast, verified, consistent difficulty curve | Fully hand-made levels (slower; can be added any time) |
+| 2026-11-28 | Three enemy kinds, each with its own timing: wisps (per tile glided), moths (per move), drift shades (real time) | Owner wanted enemies with timing and said all three timing models make sense, one per enemy kind. Wisps and moths stay inside the solver; shades are the one real-time exception | Only turn-based enemies; one enemy with a timing setting |
+| 2026-11-28 | Music theme per world, music button in every level | Owner request | One theme for everything; music switch only in Settings |
+| 2026-11-28 | Realistic water and ice sounds from CC0 recordings (pending files) | Owner choice after two synthesized attempts sounded artificial. Licence must be CC0 and recorded here per file once added | Further synthesis; own recordings |
+| 2026-11-28 | Version, updates, install and about text live on their own *About & updates* screen, not in Settings | Owner request: Settings holds only preferences (language, sound, music, reset) | One combined Settings screen |
 | 2026-11-28 | Start screen is a living Canvas scene with a self-playing demo level | First impression; teaches the slide mechanic without text; stays code-drawn and dependency-free | Static menu with a mascot; video or image hero (asset licences, size) |
 
 ## Open questions for the owner
@@ -96,3 +100,14 @@ Append new insights at the bottom, with the date. Write the insight, not the sto
 - **2026-11-28. A `position: fixed` backdrop inside a screen** only covers the viewport while no ancestor has `transform`, `filter` or `will-change`. Entrance animations therefore animate the children of `.screen-home`, never the screen itself.
 - **2026-11-28. Inline-block spans in a heading allow a line break between them:** the title `Glimmer` + `glide` wrapped into two lines on desktop once the spans became inline blocks for their animations. `white-space: nowrap` on the heading fixes it.
 - **2026-11-28. CSS animations restart when a hidden screen is shown again**, because `display: none` removes their state. The start screen's entrance class is removed after it has played, so returning to the menu does not replay it.
+- **2026-11-28. Hearing synthesized sounds without speakers:** `renderSound()` swaps the module's audio graph for an `OfflineAudioContext`, schedules the same recipe and renders it. Scheduling is synchronous, so live playback is never routed to the offline graph. `make sounds` writes the result as WAV and prints levels; spectrograms (for example with ffmpeg's `showspectrumpic`) show whether the parts of a sound land where intended. The first crack recipe spread its crackles over 0.35 s, which a spectrogram showed as separate ticks rather than one fracture.
+- **2026-11-28. Loudness of the effects** (peak / RMS of the sounding part, after master and effects gains): `bump` 0.13 / -27.5 dB, `collect` 0.12 / -30.7 dB, `crack` 0.21 / -33.8 dB, `splash` 0.14 / -32.1 dB. Short transients (the crack's snap) peak higher than their loudness suggests; judge balance by RMS. The crackles and bubbles are randomized, so the numbers vary slightly per render.
+- **2026-11-28. Effects can overlap in play:** a slide across a row of cracked tiles fires a crack every 30 to 80 ms. A 0.2 s crack therefore stacks; rendered as a run, five falling whistles blurred into a chorus. Follow-up cracks within 150 ms are now lighter, and `make sounds` and the browser tests include a `crack-run` case.
+- **2026-11-28. Seamless animated tiles:** effects drawn per tile join up across neighbours only if their phase comes from the board position (`x / size`), not from the tile index. Stroking a wavy line as separately capped segments makes it look like a string of beads; stroke it as one path with a horizontal gradient for varying brightness.
+- **2026-11-28. Filtered noise makes ice sound electronic.** Noise bursts through biquad filters plus a falling whistle read as "horrible, not realistic" to the owner. Fracture sounds are usually synthesized as impulse trains through modal resonators (see docs/RESEARCH.md); writing the samples directly in JavaScript (a few thousand per crack) gives that control and costs nearly nothing.
+- **2026-11-28. Normalize random sounds by energy, not peak.** With random impulses the peak varies a lot between renders, and peak normalization made the crack's loudness swing by 10 dB (-37 to -27 dB RMS). Scaling to a fixed RMS over the first 0.1 s, then capping the peak, keeps it within about 1.5 dB.
+- **2026-11-28. Per-tile tone changes show seams:** any colour or brightness that depends on the tile's row and column shows a step at every border of a larger lake. Keep the base colour flat and put variation into small effects inside the tile (rain rings).
+- **2026-11-28. `requestAnimationFrame` timestamps can be older than `performance.now()`** taken just before. The first frame step after `start()` was then negative, the drift-shade clock went below zero and the shade position became NaN (canvas threw "non-finite"), but only sometimes. Clamp frame steps at zero, and make clock-based positions use a positive modulo.
+- **2026-11-28. Enemy letters are placements, like `@` and `B`:** `getTile()` treats unknown symbols as rock, so every place that reads raw grid symbols (parser, `getGridRows` for the build and share links, editor preview and palette names) must know them, or enemies silently turn into rock or vanish from the bundle. A parse, serialize, share-link round-trip test guards this.
+- **2026-11-28. A drift shade can hit mid-slide,** when the engine has already applied the whole move (including sparks not yet reached). The lost state is built from what the player sees (displayed tiles, nearest cell), so undo returns to a consistent state.
+

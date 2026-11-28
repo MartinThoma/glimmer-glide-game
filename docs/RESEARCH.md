@@ -73,3 +73,10 @@ Applied from the *mobile-native* and *modern-web-guidance* checklists:
 
 - "Slide until you hit something" puzzles are a long-standing genre mechanic (ice-floor puzzles appear in many games). A mechanic is not owned by anyone. We avoid any specific existing game's levels, characters, art style or names.
 - The things that make such puzzles satisfying: a clear goal, a visible optimum (par), instant undo, and short levels with one idea each. All of these are reflected in DESIGN.md.
+
+## Ice cracking sounds (2026-11-28)
+
+- Fracture sounds are commonly synthesized with modal synthesis: an impulse or impulse train excites a bank of resonator filters. Source: Cornell, *Fracture Sound* project, https://www.cs.cornell.edu/projects/FractureSound/ (Zheng & James).
+- Thin ice produces audible tones from flexural (bending) waves coupling to the air; the frequency depends on the ice thickness and stiffness. This is the "pew" of lake ice. Source: *The Cryosphere* 15, 2939–2955 (2021), https://tc.copernicus.org/articles/15/2939/2021/
+- Ice cracking and crack propagation are short broadband events. Source: NOAA PMEL acoustics, https://pmel.noaa.gov/acoustics/specs_cryogenic.html
+- For the game the tonal "pew" was dropped after owner feedback; the crack uses a short impulse cluster through brief resonances instead.

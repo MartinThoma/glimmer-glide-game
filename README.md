@@ -52,26 +52,29 @@ Glim is on ice and **slides until something stops them**. Pick a direction, and 
 | Wind arrow | Sends Glim off in the arrow's direction. |
 | Star gate | Comes in numbered pairs. Glim enters one, comes out of the other and keeps sliding. |
 | Stone | Bump into it to push it. In water it sinks and freezes into a bridge. |
+| Gloom wisp | Moves one tile for every tile Glim glides. Touching it puts Glim's light out. |
+| Frost moth | Flutters one tile after each of Glim's moves. Touching it puts Glim's light out. |
+| Drift shade | Glides on its own in real time; wait for the gap. Touching it puts Glim's light out. |
 
 ## Features
 
-- **42 verified levels** in five worlds (proposed by our own level generator, then curated, named and translated by hand): *Frozen Shore*, *Crackling Pond*, *Whirlwind Hollow*, *Starlight Gates* and *Boulder Bay*.
+- **48 verified levels** in six worlds (most proposed by our own level generator, then curated, named and translated by hand): *Frozen Shore*, *Crackling Pond*, *Whirlwind Hollow*, *Starlight Gates*, *Boulder Bay* and *Twilight Fen*, the world with enemies.
 - **Daily puzzle.** A new puzzle every day, the same for everyone, so you can compare results. It also keeps a streak.
 - **Level editor.** Build a level on your phone, check that it can be solved, and share it as a link.
 - **Hints** that compute the best next move from your current position.
 - **Stars and par.** Par is the minimum number of moves, worked out by a solver.
 - **Installable and offline** (Progressive Web App).
-- **Updates itself automatically**, even behind aggressive CDN caches. The current version is shown in *Settings*.
+- **Updates itself automatically**, even behind aggressive CDN caches. The current version is shown under *About* (bottom of the start screen).
 - **Accessible.** Keyboard play, screen-reader status messages, reduced-motion support and large touch targets.
 - **Original art and sound.** Every graphic is drawn in code and every sound is synthesized live. No third-party assets.
 
 ## Install it like an app
 
-- **Android / Chrome / Edge:** open the game and choose *Install app* in Settings, or *Install* from the browser menu.
+- **Android / Chrome / Edge:** open the game and choose *Install app* under *About*, or *Install* from the browser menu.
 - **iPhone / iPad (Safari):** tap *Share* and then *Add to Home Screen*.
 - **Desktop Chrome / Edge:** click the install icon in the address bar.
 
-Installed or not, the game keeps working offline after the first visit and quietly updates itself when a new version is published. You can see and check the version under **Settings → App**.
+Installed or not, the game keeps working offline after the first visit and quietly updates itself when a new version is published. You can see and check the version under **About** (the link at the bottom of the start screen).
 
 ## Privacy
 
@@ -109,6 +112,7 @@ make levels   # validate and solve every level, print par values
 make check    # test + levels + build (what CI runs first)
 make e2e      # browser tests incl. the auto-update test (installs Playwright)
 make idea FEATURES=arrows,cracked COUNT=5   # let the generator propose levels
+make sounds   # render every sound effect to sounds-preview/*.wav
 make help     # all targets
 ```
 

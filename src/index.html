@@ -58,7 +58,7 @@
           </a>
         </div>
       </nav>
-      <p class="home-version" id="home-version"></p>
+      <a class="home-version" id="home-version" href="#/about"></a>
     </section>
 
     <!-- Worlds -->
@@ -107,6 +107,7 @@
       <footer class="controls">
         <button class="control" id="game-undo" type="button" aria-keyshortcuts="z"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span data-i18n="game.undo"></span></button>
         <button class="control" id="game-restart" type="button" aria-keyshortcuts="r"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg><span data-i18n="game.restart"></span></button>
+        <button class="control" id="game-music" type="button" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="icon-off" d="M3 3l18 18"/></svg><span data-i18n="game.music"></span></button>
         <button class="control" id="game-hint" type="button" aria-keyshortcuts="h"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2z"/></svg><span data-i18n="game.hint"></span></button>
       </footer>
     </section>
@@ -163,19 +164,31 @@
         <label class="switch"><input type="checkbox" id="settings-sound" role="switch"><span data-i18n="settings.sound"></span></label>
         <label class="switch"><input type="checkbox" id="settings-music" role="switch"><span data-i18n="settings.music"></span></label>
 
+        <button class="button button-danger" id="settings-reset" type="button" data-i18n="settings.reset"></button>
+      </div>
+    </section>
+
+    <!-- About & updates (kept apart from the settings on purpose) -->
+    <section class="screen" id="screen-about" data-screen="about" hidden>
+      <header class="bar">
+        <a class="icon-button" href="#/" data-i18n-label="nav.back"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <h2 data-i18n="about.title"></h2>
+        <span class="bar-spacer"></span>
+      </header>
+      <div class="scroll settings">
         <h3 data-i18n="settings.app"></h3>
-        <p class="version-line"><strong id="settings-version"></strong><br><small id="settings-build"></small></p>
-        <button class="button" id="settings-check" type="button" data-i18n="settings.checkUpdates"></button>
-        <p class="settings-status" id="settings-update-status" aria-live="polite"></p>
-        <button class="button" id="settings-install" type="button" data-i18n="settings.install" hidden></button>
-        <p class="settings-note" id="settings-install-note" hidden></p>
+        <p class="version-line"><strong id="about-version"></strong><br><small id="about-build"></small></p>
+        <button class="button" id="about-check" type="button" data-i18n="settings.checkUpdates"></button>
+        <p class="settings-status" id="about-update-status" aria-live="polite"></p>
+        <p><a id="about-changes" href="#" target="_blank" rel="noopener" data-i18n="settings.changes" hidden></a></p>
+        <button class="button" id="about-install" type="button" data-i18n="settings.install" hidden></button>
+        <p class="settings-note" id="about-install-note" hidden></p>
 
         <h3 data-i18n="settings.about"></h3>
         <p data-i18n="settings.privacy"></p>
         <p data-i18n="settings.license"></p>
         <p data-i18n="settings.credits"></p>
         <p><a class="source-link" href="#" target="_blank" rel="noopener" data-i18n="settings.source"></a></p>
-        <button class="button button-danger" id="settings-reset" type="button" data-i18n="settings.reset"></button>
       </div>
     </section>
   </main>
@@ -194,10 +207,10 @@
     </div>
   </dialog>
 
-  <!-- Glim fell into the water -->
+  <!-- Glim fell into the water or was snuffed by an enemy -->
   <dialog class="dialog" id="fall-dialog" aria-labelledby="fall-title">
     <h2 id="fall-title" data-i18n="game.fallenTitle"></h2>
-    <p data-i18n="game.fallenText"></p>
+    <p id="fall-text" data-i18n="game.fallenText"></p>
     <div class="dialog-actions">
       <button class="button button-primary" id="fall-undo" type="button" data-i18n="game.undo"></button>
       <button class="button" id="fall-restart" type="button" data-i18n="game.restart"></button>

@@ -5,21 +5,20 @@
  * (x, y, size). `time` is in seconds and drives gentle idle animation.
  */
 
-import { getTile } from '../core/tiles.js';
+import { getTile, ENEMY_SYMBOLS } from '../core/tiles.js';
 
 export const COLORS = Object.freeze({
   ice: ['#cfe9f7', '#c4e3f4', '#d8eefa', '#bfdff2'],
   iceLine: 'rgba(255,255,255,0.55)',
   iceGrid: 'rgba(80,130,180,0.18)',
-  rock: '#46557a',
-  rockLight: '#6a7aa3',
-  rockDark: '#2c3753',
+  rock: '#a9a7a2',
+  rockLight: '#d3d1cc',
+  rockDark: '#76746f',
   rim: '#22335f',
   rimSnow: 'rgba(207,233,247,0.16)',
   snow: '#f7fbff',
   snowShade: '#dfeaf6',
-  water: '#0f3f63',
-  waterLight: '#2a7bb0',
+  water: '#3a82b4',
   crack: '#ffffff',
   crackShade: 'rgba(30,70,110,0.55)',
   spark: '#ffd36b',
@@ -45,7 +44,7 @@ export function getTileVariation(index) {
 }
 
 /** Draw the ground of a tile (ice, snow, water…) without objects on it. */
-export function drawGround(context, symbol, x, y, size, index, time, { edge = false } = {}) {
+export function drawGround(context, symbol, x, y, size, index, time, { edge = false, waterEdges = null } = {}) {
   const tile = getTile(symbol);
   switch (tile.id) {
     case 'void':
@@ -62,7 +61,7 @@ export function drawGround(context, symbol, x, y, size, index, time, { edge = fa
       drawSnow(context, x, y, size, index);
       return;
     case 'water':
-      drawWater(context, x, y, size, index, time);
+      drawWater(context, x, y, size, index, time, waterEdges);
       return;
     case 'cracked':
       drawIce(context, x, y, size, index);
@@ -92,6 +91,13 @@ export function drawTileIcon(context, symbol, x, y, size, time = 0) {
   if (symbol === 'B') {
     drawIce(context, x, y, size, 3);
     drawStone(context, x + size / 2, y + size / 2, size);
+    return;
+  }
+  if (symbol in ENEMY_SYMBOLS) {
+    const { kind, axis } = ENEMY_SYMBOLS[symbol];
+    drawIce(context, x, y, size, 3);
+    drawEnemy(context, kind, x + size / 2, y + size * 0.45, size * 0.9, { time, dx: axis === 'horizontal' ? 1 : 0, dy: 0 });
+    drawAxisMark(context, x + size * 0.78, y + size * 0.8, size * 0.15, axis);
     return;
   }
   if (symbol === ' ') {
@@ -191,27 +197,85 @@ function drawSnow(context, x, y, size, index) {
   }
 }
 
-function drawWater(context, x, y, size, index, time) {
+/**
+ * Open water with rain falling on it: drops land at random-looking places and
+ * send out fading rings. Each tile has a few "drop slots" whose positions
+ * change every cycle, derived from the tile index, so the pattern never looks
+ * like a repeating loop and costs nothing to store.
+ * `edges` ({ up, right, down, left }) marks sides that border ice or rock;
+ * those get an ice ledge with a soft shadow. Without it no ledges are drawn.
+ */
+function drawWater(context, x, y, size, index, time, edges) {
+  const column = Math.round(x / size);
+  const row = Math.round(y / size);
   context.fillStyle = COLORS.water;
   context.fillRect(x, y, size + 0.5, size + 0.5);
   context.save();
   context.beginPath();
   context.rect(x, y, size, size);
   context.clip();
-  context.strokeStyle = COLORS.waterLight;
-  context.lineWidth = Math.max(1, size / 22);
-  context.lineCap = 'round';
-  for (let i = 0; i < 2; i += 1) {
-    const phase = time * 1.4 + getTileVariation(index + i * 3) * 6;
-    const py = y + size * (0.32 + i * 0.36) + Math.sin(phase) * size * 0.04;
-    context.globalAlpha = 0.5 + 0.3 * Math.sin(phase * 0.7);
-    context.beginPath();
-    context.moveTo(x + size * 0.18, py);
-    context.quadraticCurveTo(x + size * 0.34, py - size * 0.08, x + size * 0.5, py);
-    context.quadraticCurveTo(x + size * 0.66, py + size * 0.08, x + size * 0.82, py);
-    context.stroke();
-  }
+  drawRainRings(context, x, y, size, index, time);
+  if (edges) drawWaterLedges(context, x, y, size, column, row, time, edges);
   context.restore();
+}
+
+const RAIN_SLOTS = 4;
+const RING_LIFE = 1.1; // seconds
+
+function drawRainRings(context, x, y, size, index, time) {
+  context.lineWidth = Math.max(1, size / 40);
+  for (let slot = 0; slot < RAIN_SLOTS; slot += 1) {
+    const seed = getTileVariation(index * 13 + slot * 7);
+    const period = 1.5 + seed * 1.6;
+    const shifted = time + seed * 9.7;
+    const cycle = Math.floor(shifted / period);
+    const age = (shifted - cycle * period) / RING_LIFE;
+    if (age >= 1) continue;
+    const dropX = x + size * (0.2 + getTileVariation(index * 31 + slot * 17 + cycle * 3) * 0.6);
+    const dropY = y + size * (0.2 + getTileVariation(index * 47 + slot * 5 + cycle * 11) * 0.6);
+    const fade = 1 - age;
+    if (age < 0.12) {
+      // The drop itself, a tiny bright dot.
+      context.fillStyle = `rgba(240,250,255,${0.8 * (1 - age / 0.12)})`;
+      context.beginPath();
+      context.arc(dropX, dropY, Math.max(0.8, size * 0.025), 0, Math.PI * 2);
+      context.fill();
+    }
+    for (const [lag, strength] of [[0, 0.6], [0.3, 0.35]]) {
+      const t = age - lag;
+      if (t <= 0) continue;
+      context.strokeStyle = `rgba(232,246,255,${strength * fade})`;
+      context.beginPath();
+      context.arc(dropX, dropY, size * (0.03 + t * 0.24), 0, Math.PI * 2);
+      context.stroke();
+    }
+  }
+}
+
+function drawWaterLedges(context, x, y, size, column, row, time, edges) {
+  const shadowDepth = size * 0.22;
+  const sides = [
+    ['up', x, y, x, y + shadowDepth, [x, y, size, shadowDepth]],
+    ['down', x, y + size, x, y + size - shadowDepth, [x, y + size - shadowDepth, size, shadowDepth]],
+    ['left', x, y, x + shadowDepth, y, [x, y, shadowDepth, size]],
+    ['right', x + size, y, x + size - shadowDepth, y, [x + size - shadowDepth, y, shadowDepth, size]],
+  ];
+  for (const [side, x0, y0, x1, y1, rect] of sides) {
+    if (!edges[side]) continue;
+    const shadow = context.createLinearGradient(x0, y0, x1, y1);
+    shadow.addColorStop(0, 'rgba(10,40,70,0.35)');
+    shadow.addColorStop(1, 'rgba(10,40,70,0)');
+    context.fillStyle = shadow;
+    context.fillRect(...rect);
+  }
+  // The ice lip catches light; it brightens as small waves lap against it.
+  const lip = Math.max(1, size * 0.05);
+  const lap = 0.45 + 0.25 * Math.sin(time * 1.8 + column * 1.3 + row * 0.7);
+  context.fillStyle = `rgba(214,238,252,${lap})`;
+  if (edges.up) context.fillRect(x, y, size, lip);
+  if (edges.down) context.fillRect(x, y + size - lip, size, lip);
+  if (edges.left) context.fillRect(x, y, lip, size);
+  if (edges.right) context.fillRect(x + size - lip, y, lip, size);
 }
 
 function drawCracks(context, x, y, size, index) {
@@ -267,51 +331,110 @@ function drawStar(context, cx, cy, outer, inner, rotation, color) {
 
 function drawLantern(context, x, y, size, time, lit) {
   const cx = x + size / 2;
-  const top = y + size * 0.16;
-  const width = size * 0.42;
-  const height = size * 0.56;
+  const detailed = size >= 28;
+  const glassTop = y + size * 0.33;
+  const glassBottom = y + size * 0.75;
+  const glassWidth = size * 0.36;
+  const glassHeight = glassBottom - glassTop;
+  const line = Math.max(1, size / 26);
+  const flicker = 0.85 + Math.sin(time * 9) * 0.05 + Math.sin(time * 13.7) * 0.04;
   if (lit) {
-    const flicker = 0.85 + Math.sin(time * 9) * 0.05 + Math.sin(time * 13.7) * 0.04;
-    const glow = context.createRadialGradient(cx, top + height * 0.5, 0, cx, top + height * 0.5, size * 0.9);
-    glow.addColorStop(0, `rgba(255,195,90,${0.6 * flicker})`);
+    const glow = context.createRadialGradient(cx, glassTop + glassHeight * 0.55, 0, cx, glassTop + glassHeight * 0.55, size * 0.95);
+    glow.addColorStop(0, `rgba(255,195,90,${0.62 * flicker})`);
     glow.addColorStop(1, 'rgba(255,195,90,0)');
     context.fillStyle = glow;
-    context.fillRect(x - size * 0.4, y - size * 0.4, size * 1.8, size * 1.8);
+    context.fillRect(x - size * 0.45, y - size * 0.45, size * 1.9, size * 1.9);
   }
   // Base shadow.
   context.fillStyle = 'rgba(20,40,80,0.25)';
   context.beginPath();
-  context.ellipse(cx, y + size * 0.82, width * 0.7, size * 0.07, 0, 0, Math.PI * 2);
+  context.ellipse(cx, y + size * 0.84, size * 0.3, size * 0.07, 0, 0, Math.PI * 2);
   context.fill();
-  // Roof and handle.
+
+  // Glass with the flame (or a cold wick) inside.
+  const glass = context.createLinearGradient(0, glassTop, 0, glassBottom);
+  if (lit) {
+    glass.addColorStop(0, '#ffe7a6');
+    glass.addColorStop(1, COLORS.lanternLit);
+  } else {
+    glass.addColorStop(0, '#76679a');
+    glass.addColorStop(1, '#4b3d6b');
+  }
+  context.fillStyle = glass;
+  traceRoundRect(context, cx - glassWidth / 2, glassTop, glassWidth, glassHeight, size * 0.05);
+  context.fill();
+  const candleTop = glassBottom - glassHeight * 0.3;
+  context.fillStyle = lit ? '#fff4dc' : '#d9d0ea';
+  context.fillRect(cx - size * 0.045, candleTop, size * 0.09, glassBottom - candleTop);
+  if (lit) {
+    const flameHeight = glassHeight * 0.42 * (0.92 + (flicker - 0.85) * 1.4);
+    const sway = Math.sin(time * 6.3) * size * 0.012;
+    for (const [width, color, part] of [[0.065, '#f5932f', 1], [0.034, '#fffbea', 0.6]]) {
+      const w = size * width;
+      const top = candleTop - flameHeight * part;
+      context.fillStyle = color;
+      context.beginPath();
+      context.moveTo(cx - w, candleTop - size * 0.01);
+      context.quadraticCurveTo(cx - w * 1.15, top + (candleTop - top) * 0.4, cx + sway, top);
+      context.quadraticCurveTo(cx + w * 1.15, top + (candleTop - top) * 0.4, cx + w, candleTop - size * 0.01);
+      context.closePath();
+      context.fill();
+    }
+  } else {
+    context.strokeStyle = '#2a1f3d';
+    context.lineWidth = Math.max(1, size / 40);
+    context.beginPath();
+    context.moveTo(cx, candleTop);
+    context.lineTo(cx + size * 0.01, candleTop - size * 0.05);
+    context.stroke();
+  }
+  if (detailed) {
+    // A glint on the glass.
+    context.strokeStyle = lit ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.3)';
+    context.lineWidth = Math.max(1, size / 36);
+    context.lineCap = 'round';
+    context.beginPath();
+    context.moveTo(cx - glassWidth * 0.36, glassTop + glassHeight * 0.18);
+    context.lineTo(cx - glassWidth * 0.36, glassTop + glassHeight * 0.5);
+    context.stroke();
+  }
   context.strokeStyle = COLORS.lanternBody;
-  context.lineWidth = Math.max(1.5, size / 22);
-  context.beginPath();
-  context.arc(cx, top, size * 0.08, Math.PI, 0);
+  context.lineWidth = line;
+  traceRoundRect(context, cx - glassWidth / 2, glassTop, glassWidth, glassHeight, size * 0.05);
   context.stroke();
+
+  // Roof with a lip and a finial, then the ring handle.
   context.fillStyle = COLORS.lanternBody;
   context.beginPath();
-  context.moveTo(cx - width * 0.62, top + size * 0.1);
-  context.lineTo(cx + width * 0.62, top + size * 0.1);
-  context.lineTo(cx, top - size * 0.02);
+  context.moveTo(cx - size * 0.27, glassTop + size * 0.01);
+  context.lineTo(cx + size * 0.27, glassTop + size * 0.01);
+  context.lineTo(cx + size * 0.12, y + size * 0.22);
+  context.lineTo(cx - size * 0.12, y + size * 0.22);
   context.closePath();
   context.fill();
-  // Glass.
-  context.fillStyle = lit ? COLORS.lanternLit : COLORS.lanternGlass;
-  traceRoundRect(context, cx - width / 2, top + size * 0.1, width, height * 0.72, size * 0.06);
-  context.fill();
-  if (lit) {
-    context.fillStyle = '#fff4d6';
+  if (detailed) {
+    context.fillStyle = 'rgba(255,255,255,0.18)';
+    context.fillRect(cx - size * 0.25, glassTop - size * 0.02, size * 0.5, size * 0.02);
+    context.fillStyle = COLORS.lanternBody;
     context.beginPath();
-    context.ellipse(cx, top + size * 0.1 + height * 0.4, width * 0.14, height * 0.18, 0, 0, Math.PI * 2);
+    context.arc(cx, y + size * 0.2, size * 0.035, 0, Math.PI * 2);
     context.fill();
   }
   context.strokeStyle = COLORS.lanternBody;
+  context.lineWidth = line;
+  context.beginPath();
+  context.arc(cx, y + size * 0.13, size * 0.065, Math.PI * 0.85, Math.PI * 2.15);
   context.stroke();
-  // Foot.
+
+  // Base plate with small feet.
   context.fillStyle = COLORS.lanternBody;
-  traceRoundRect(context, cx - width * 0.6, top + size * 0.1 + height * 0.72, width * 1.2, size * 0.08, size * 0.03);
+  traceRoundRect(context, cx - size * 0.24, glassBottom - size * 0.005, size * 0.48, size * 0.07, size * 0.025);
   context.fill();
+  if (detailed) {
+    for (const side of [-1, 1]) {
+      context.fillRect(cx + side * size * 0.17 - size * 0.03, glassBottom + size * 0.06, size * 0.06, size * 0.03);
+    }
+  }
 }
 
 function drawWind(context, x, y, size, direction, time) {
@@ -395,11 +518,15 @@ export function drawStone(context, cx, cy, size, { sink = 0 } = {}) {
 /**
  * Glim, the lantern spirit. (cx, cy) is the centre.
  * Options: dx/dy look direction, squash (0..1 stretch along motion),
- * alpha, scale, time (for blinking), happy (closed smiling eyes).
+ * alpha, scale, time (for blinking and the flame), happy (closed smiling eyes).
+ * Small details (catchlights, mouth, highlight) are left out below ~28 px,
+ * where they would only add noise.
  */
 export function drawGlim(context, cx, cy, size, options = {}) {
   const { dx = 0, dy = 0, squash = 0, alpha = 1, scale = 1, time = 0, happy = false } = options;
   const r = size * 0.32 * scale;
+  if (r <= 0) return;
+  const detailed = r >= 9;
   context.save();
   context.globalAlpha = alpha;
   const halo = context.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 2.4);
@@ -410,34 +537,71 @@ export function drawGlim(context, cx, cy, size, options = {}) {
   context.arc(cx, cy, r * 2.4, 0, Math.PI * 2);
   context.fill();
 
+  // Flame behind the body, so the body overlaps its base.
+  drawGlimFlame(context, cx, cy, r, dx, dy, time);
+
   context.translate(cx, cy);
   const moving = dx !== 0 || dy !== 0;
   if (moving) context.rotate(Math.atan2(dy, dx));
   const stretchX = 1 + squash * 0.28;
   const stretchY = 1 - squash * 0.18;
   context.scale(moving ? stretchX : 1, moving ? stretchY : 1);
-  const body = context.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+  if (moving) context.rotate(-Math.atan2(dy, dx));
+  const body = context.createRadialGradient(-r * 0.32, -r * 0.38, r * 0.08, 0, 0, r);
   body.addColorStop(0, COLORS.glimCore);
-  body.addColorStop(0.45, '#ffd37a');
-  body.addColorStop(1, COLORS.glim);
+  body.addColorStop(0.4, '#ffd88a');
+  body.addColorStop(0.82, COLORS.glim);
+  body.addColorStop(1, '#f39436');
   context.fillStyle = body;
   context.beginPath();
   context.arc(0, 0, r, 0, Math.PI * 2);
   context.fill();
-  // Little flame tuft on top (drawn in unrotated space for readability).
+  // Warm shade on the lower half gives the orb volume.
+  context.save();
+  context.clip();
+  const shade = context.createLinearGradient(0, -r * 0.2, 0, r);
+  shade.addColorStop(0, 'rgba(214,96,28,0)');
+  shade.addColorStop(1, 'rgba(214,96,28,0.32)');
+  context.fillStyle = shade;
+  context.fillRect(-r, -r, r * 2, r * 2);
+  if (detailed) {
+    context.fillStyle = 'rgba(255,255,255,0.75)';
+    context.beginPath();
+    context.ellipse(-r * 0.4, -r * 0.46, r * 0.2, r * 0.11, -0.6, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
   context.restore();
 
+  // The face does not stretch with the body, so it stays readable.
   context.save();
   context.globalAlpha = alpha;
   context.translate(cx, cy);
-  context.fillStyle = '#ffe9b0';
-  context.beginPath();
-  const flicker = Math.sin(time * 8) * r * 0.06;
-  context.moveTo(-r * 0.22, -r * 0.82);
-  context.quadraticCurveTo(flicker, -r * 1.55, r * 0.2, -r * 0.84);
-  context.closePath();
-  context.fill();
+  drawGlimFace(context, r, dx, dy, squash, time, happy, detailed);
+  context.restore();
+}
 
+function drawGlimFlame(context, cx, cy, r, dx, dy, time) {
+  // The flame flickers and trails behind Glim's direction of travel.
+  const flicker = 1 + Math.sin(time * 11) * 0.07 + Math.sin(time * 17.3) * 0.05;
+  const lean = Math.sin(time * 5.1) * r * 0.06 - dx * r * 0.32;
+  const height = r * (0.86 + (dy > 0 ? 0.12 : 0) - (dy < 0 ? 0.12 : 0)) * flicker;
+  const baseY = cy - r * 0.72;
+  const tipX = cx + lean;
+  for (const [width, color, shrink] of [[0.3, '#ffc65c', 1], [0.17, '#fff6dc', 0.64]]) {
+    const w = r * width;
+    const top = baseY - height * shrink;
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(cx - w, baseY + r * 0.06);
+    context.quadraticCurveTo(cx - w * 1.1, top + (baseY - top) * 0.45, tipX - (tipX - cx) * (1 - shrink), top);
+    context.quadraticCurveTo(cx + w * 1.1, top + (baseY - top) * 0.45, cx + w, baseY + r * 0.06);
+    context.closePath();
+    context.fill();
+  }
+}
+
+function drawGlimFace(context, r, dx, dy, squash, time, happy, detailed) {
   // Eyes look in the direction of travel.
   const lookX = Math.sign(dx) * r * 0.16;
   const lookY = Math.sign(dy) * r * 0.14;
@@ -462,6 +626,28 @@ export function drawGlim(context, cx, cy, size, options = {}) {
       context.beginPath();
       context.ellipse(ex, ey, r * 0.1, r * 0.14, 0, 0, Math.PI * 2);
       context.fill();
+      if (detailed) {
+        context.fillStyle = '#ffffff';
+        context.beginPath();
+        context.arc(ex - r * 0.035, ey - r * 0.055, r * 0.04, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#3a2410';
+      }
+    }
+  }
+  if (detailed) {
+    const mouthX = lookX * 0.6;
+    const mouthY = r * 0.3 + lookY * 0.5;
+    if (happy) {
+      context.lineWidth = Math.max(1, r * 0.09);
+      context.beginPath();
+      context.arc(mouthX, mouthY - r * 0.06, r * 0.13, Math.PI * 0.18, Math.PI * 0.82);
+      context.stroke();
+    } else if (squash > 0.3) {
+      // A small "oh" while whooshing across the ice.
+      context.beginPath();
+      context.ellipse(mouthX, mouthY, r * 0.06, r * 0.08, 0, 0, Math.PI * 2);
+      context.fill();
     }
   }
   // Cheeks.
@@ -471,7 +657,6 @@ export function drawGlim(context, cx, cy, size, options = {}) {
     context.arc(side * r * 0.55 + lookX * 0.5, r * 0.25 + lookY * 0.5, r * 0.12, 0, Math.PI * 2);
     context.fill();
   }
-  context.restore();
 }
 
 export function traceRoundRect(context, x, y, width, height, radius) {
@@ -483,4 +668,180 @@ export function traceRoundRect(context, x, y, width, height, radius) {
   context.arcTo(x, y + height, x, y, r);
   context.arcTo(x, y, x + width, y, r);
   context.closePath();
+}
+
+/**
+ * Enemies (see core/enemies.js). (cx, cy) is the centre of the tile; `dx`/`dy`
+ * is the heading, which the eyes follow. Each kind has its own silhouette and
+ * colour so that the three sorts of timing are easy to tell apart.
+ */
+export function drawEnemy(context, kind, cx, cy, size, { time = 0, dx = 0, dy = 0, alpha = 1 } = {}) {
+  context.save();
+  context.globalAlpha = alpha;
+  if (kind === 'wisp') drawWisp(context, cx, cy, size, time, dx, dy);
+  else if (kind === 'moth') drawMoth(context, cx, cy, size, time, dx, dy);
+  else drawShade(context, cx, cy, size, time, dx, dy);
+  context.restore();
+}
+
+/** Gloom wisp: a small indigo ghost with a rippling hem and pale eyes. */
+function drawWisp(context, cx, cy, size, time, dx, dy) {
+  const r = size * 0.26;
+  const bob = Math.sin(time * 3.1) * size * 0.025;
+  const top = cy - size * 0.06 + bob;
+  const aura = context.createRadialGradient(cx, top, r * 0.4, cx, top, r * 2.1);
+  aura.addColorStop(0, 'rgba(80,60,160,0.45)');
+  aura.addColorStop(1, 'rgba(80,60,160,0)');
+  context.fillStyle = aura;
+  context.beginPath();
+  context.arc(cx, top, r * 2.1, 0, Math.PI * 2);
+  context.fill();
+  const body = context.createLinearGradient(0, top - r, 0, top + r * 1.4);
+  body.addColorStop(0, '#5a4aa6');
+  body.addColorStop(1, 'rgba(32,24,74,0.92)');
+  context.fillStyle = body;
+  context.beginPath();
+  context.arc(cx, top, r, Math.PI, 0);
+  const hem = top + r * 1.25;
+  context.lineTo(cx + r, hem);
+  for (let i = 0; i < 3; i += 1) {
+    const wave = Math.sin(time * 6 + i * 2) * r * 0.12;
+    const x1 = cx + r - ((i + 0.5) / 3) * r * 2;
+    const x2 = cx + r - ((i + 1) / 3) * r * 2;
+    context.quadraticCurveTo(x1, hem - r * 0.38 + wave, x2, hem);
+  }
+  context.closePath();
+  context.fill();
+  drawEnemyEyes(context, cx, top, r, dx, dy, '#c8f6ff', 'rgba(150,230,255,0.6)');
+}
+
+/** Frost moth: pale icy wings that flap, a slim body and feelers. */
+function drawMoth(context, cx, cy, size, time, dx, dy) {
+  const bob = Math.sin(time * 4.2) * size * 0.03;
+  const y = cy + bob;
+  const flap = 0.45 + 0.55 * Math.abs(Math.sin(time * 11));
+  for (const side of [-1, 1]) {
+    for (const [wx, wy, rx, ry, tilt] of [[0.17, -0.07, 0.19, 0.13, -0.5], [0.13, 0.1, 0.12, 0.09, 0.45]]) {
+      context.save();
+      context.translate(cx + side * size * wx * flap, y + size * wy);
+      context.scale(flap * side, 1);
+      context.rotate(tilt);
+      context.fillStyle = 'rgba(228,242,255,0.95)';
+      context.strokeStyle = 'rgba(120,160,205,0.9)';
+      context.lineWidth = Math.max(1, size / 40);
+      context.beginPath();
+      context.ellipse(0, 0, size * rx, size * ry, 0, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+      context.fillStyle = 'rgba(130,170,220,0.7)';
+      context.beginPath();
+      context.arc(size * rx * 0.3, 0, size * ry * 0.35, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+  }
+  context.fillStyle = '#566480';
+  context.beginPath();
+  context.ellipse(cx, y, size * 0.05, size * 0.15, 0, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = '#566480';
+  context.lineWidth = Math.max(1, size / 50);
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.moveTo(cx + side * size * 0.02, y - size * 0.13);
+    context.quadraticCurveTo(cx + side * size * 0.06, y - size * 0.25, cx + side * size * 0.13, y - size * 0.26);
+    context.stroke();
+  }
+  // Tiny dark eyes on the head, glancing the way it flies.
+  context.fillStyle = '#1e2540';
+  for (const side of [-1, 1]) {
+    context.beginPath();
+    context.arc(cx + side * size * 0.028 + dx * size * 0.015, y - size * 0.1 + dy * size * 0.012, Math.max(0.8, size * 0.017), 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+/** Drift shade: a dark violet puff of smoke with a trail and glowing eyes. */
+function drawShade(context, cx, cy, size, time, dx, dy) {
+  const r = size * 0.3;
+  for (let i = 4; i >= 1; i -= 1) {
+    const wobble = Math.sin(time * 5 + i) * size * 0.03;
+    context.fillStyle = `rgba(40,28,80,${0.42 - i * 0.08})`;
+    context.beginPath();
+    context.arc(cx - dx * r * 0.55 * i + (dy ? wobble : 0), cy - dy * r * 0.55 * i + (dx ? wobble : 0), r * (1 - i * 0.16), 0, Math.PI * 2);
+    context.fill();
+  }
+  const rim = context.createRadialGradient(cx, cy, r * 0.6, cx, cy, r * 1.6);
+  rim.addColorStop(0, 'rgba(150,110,255,0.35)');
+  rim.addColorStop(1, 'rgba(150,110,255,0)');
+  context.fillStyle = rim;
+  context.beginPath();
+  context.arc(cx, cy, r * 1.6, 0, Math.PI * 2);
+  context.fill();
+  const body = context.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+  body.addColorStop(0, '#4a3685');
+  body.addColorStop(1, '#170f33');
+  context.fillStyle = body;
+  context.beginPath();
+  for (let i = 0; i <= 10; i += 1) {
+    const angle = (i / 10) * Math.PI * 2;
+    const bump = 1 + Math.sin(angle * 5 + time * 4) * 0.06;
+    const px = cx + Math.cos(angle) * r * bump;
+    const py = cy + Math.sin(angle) * r * bump;
+    if (i === 0) context.moveTo(px, py);
+    else context.lineTo(px, py);
+  }
+  context.closePath();
+  context.fill();
+  drawEnemyEyes(context, cx, cy - r * 0.08, r, dx, dy, '#efe4ff', 'rgba(190,150,255,0.7)');
+}
+
+function drawEnemyEyes(context, cx, cy, r, dx, dy, color, glow) {
+  const lookX = Math.sign(dx) * r * 0.2;
+  const lookY = Math.sign(dy) * r * 0.15;
+  for (const side of [-1, 1]) {
+    const ex = cx + side * r * 0.36 + lookX;
+    const ey = cy + lookY;
+    const halo = context.createRadialGradient(ex, ey, 0, ex, ey, r * 0.3);
+    halo.addColorStop(0, glow);
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    context.fillStyle = halo;
+    context.beginPath();
+    context.arc(ex, ey, r * 0.3, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = color;
+    context.beginPath();
+    context.ellipse(ex, ey, r * 0.11, r * 0.15, side * 0.25, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+/** Small double arrow showing a patrol's axis (editor palette). */
+function drawAxisMark(context, cx, cy, half, axis) {
+  context.save();
+  context.translate(cx, cy);
+  if (axis === 'vertical') context.rotate(Math.PI / 2);
+  context.strokeStyle = 'rgba(20,30,60,0.85)';
+  context.lineWidth = Math.max(2, half * 0.55);
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  const head = half * 0.5;
+  const tracePath = () => {
+    context.beginPath();
+    context.moveTo(-half, 0);
+    context.lineTo(half, 0);
+    context.moveTo(-half + head, -head);
+    context.lineTo(-half, 0);
+    context.lineTo(-half + head, head);
+    context.moveTo(half - head, -head);
+    context.lineTo(half, 0);
+    context.lineTo(half - head, head);
+  };
+  tracePath();
+  context.stroke();
+  context.strokeStyle = '#ffffff';
+  context.lineWidth = Math.max(1, half * 0.25);
+  tracePath();
+  context.stroke();
+  context.restore();
 }

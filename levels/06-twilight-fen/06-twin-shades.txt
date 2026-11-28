@@ -1,0 +1,17 @@
+title.en: Twin Shades
+title.de: Zwillingsschatten
+title.id: Bayangan Kembar
+hint.en: Two shades, one gap. Watch both before you glide.
+hint.de: Zwei Schatten, eine Lücke. Beobachte beide, bevor du rutschst.
+hint.id: Dua bayangan, satu celah. Perhatikan keduanya sebelum meluncur.
+author: Glimmerglide contributors
+---
+#########
+#@.....*#
+#.#####.#
+#...s...#
+#.#####.#
+#s......#
+#.#####.#
+#O......#
+#########

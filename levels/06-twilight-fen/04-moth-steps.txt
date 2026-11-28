@@ -1,0 +1,17 @@
+title.en: Moth Steps
+title.de: Mottenschritte
+title.id: Langkah Ngengat
+hint.en: Count the moth's flutters: every move is one step.
+hint.de: Zähl das Flattern der Motte: Jeder Zug ist ein Schritt.
+hint.id: Hitung kepakan ngengat: setiap langkah adalah satu kepakan.
+author: Glimmerglide contributors
+---
+#########
+#@.....:#
+#.#.###.#
+#......M#
+#.###.#.#
+#:.....*#
+#.#####.#
+#*.....O#
+#########

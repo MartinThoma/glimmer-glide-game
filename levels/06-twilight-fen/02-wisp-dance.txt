@@ -1,0 +1,15 @@
+title.en: Wisp Dance
+title.de: Wichttanz
+title.id: Tarian Kunang
+hint.en: Long slides give the wisp time to move. Sometimes a short trip back is the safest way.
+hint.de: Lange Rutschpartien geben dem Wicht Zeit. Manchmal ist ein kurzer Weg zurück am sichersten.
+hint.id: Luncuran panjang memberi kunang waktu untuk bergerak. Kadang jalan pendek ke belakang paling aman.
+author: Glimmerglide contributors
+---
+#########
+#@...w..#
+#.##:##.#
+#.......#
+#.##.##*#
+#*..:..O#
+#########

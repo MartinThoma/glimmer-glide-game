@@ -24,6 +24,7 @@ make test     # unit tests (node:test, no dependencies)
 make levels   # validate + solve all levels
 make check    # test + levels + build: must pass before every commit
 make e2e      # Playwright browser tests (PLAYWRIGHT_CHANNEL=chrome to use local Chrome)
+make sounds   # render all sound effects to sounds-preview/*.wav (to listen and compare levels)
 ```
 
 ## Architecture in one minute

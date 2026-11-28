@@ -3,9 +3,11 @@
  * engine steps, particles and sound. Screens (main.js) wire it to the DOM.
  */
 
-import { applyMove, createInitialState, getPortals } from '../core/engine.js';
+import { applyMove, createInitialState, getPortals, getMovers } from '../core/engine.js';
+import { getPatrolTrack, getShadePosition, isTouchingShade } from '../core/enemies.js';
 import { solveLevel } from '../core/solver.js';
 import { countSparks } from '../core/level.js';
+import { getRunDuration, getRunPosition } from '../core/timing.js';
 import { createBoardRenderer } from './renderer.js';
 import { attachGameInput } from './input.js';
 import { playSound } from './audio.js';
@@ -13,9 +15,13 @@ import { playSound } from './audio.js';
 const HINT_MAX_STATES = 120000;
 const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
 
+/** Seconds during which drift shades cannot touch Glim after undo or restart. */
+const SHADE_GRACE = 0.8;
+
 /**
  * callbacks: handleChange({ moves, sparksLeft, status, canUndo }), handleWin(state),
- * handleFall(state), handleAction(name) for keys like back, handleHintClear().
+ * handleLost(state) (fell into water or was snuffed), handleAction(name) for
+ * keys like back, handleHintClear().
  */
 export function createGameView({ canvas, surface, callbacks }) {
   const renderer = createBoardRenderer(canvas);
@@ -27,6 +33,7 @@ export function createGameView({ canvas, surface, callbacks }) {
   let animation = null;
   let pendingDirection = null;
   let particles = [];
+  let ripples = [];
   let hintDirection = null;
   let active = false;
   let frame = 0;
@@ -34,6 +41,11 @@ export function createGameView({ canvas, surface, callbacks }) {
   let glimLook = { dx: 0, dy: 1 };
   let bumpTime = -1;
   let totalSparks = 0;
+  let patrols = [];
+  let shadeTracks = [];
+  // Real-time clock of the drift shades; runs only while the level is played.
+  let shadeTime = 0;
+  let graceUntil = 0;
 
   const detachInput = attachGameInput(surface, {
     isActive: () => active && !document.querySelector('dialog[open]'),
@@ -55,6 +67,14 @@ export function createGameView({ canvas, surface, callbacks }) {
     totalSparks = countSparks(level.tiles);
     renderer.setLevel(level);
     history = [];
+    const enemies = level.enemies ?? [];
+    patrols = enemies.map((enemy) => {
+      const { cells } = getPatrolTrack(level, enemy);
+      return { kind: enemy.kind, from: getCellPosition(cells[0]), to: getCellPosition(cells[cells.length - 1]) };
+    });
+    shadeTracks = enemies.filter((enemy) => enemy.kind === 'shade').map((enemy) => getPatrolTrack(level, enemy));
+    shadeTime = 0;
+    graceUntil = 0;
     setState(createInitialState(level));
     glimLook = { dx: 0, dy: 1 };
     emitChange();
@@ -80,6 +100,7 @@ export function createGameView({ canvas, surface, callbacks }) {
     animation = null;
     pendingDirection = null;
     particles = [];
+    ripples = [];
     hintDirection = null;
     display = createDisplay(state);
   }
@@ -91,13 +112,22 @@ export function createGameView({ canvas, surface, callbacks }) {
       glim: {
         x: source.pos % level.width,
         y: Math.floor(source.pos / level.width),
-        alpha: source.status === 'fallen' ? 0 : 1,
+        alpha: source.status === 'fallen' || source.status === 'snuffed' ? 0 : 1,
         scale: 1,
         squash: 0,
         happy: source.status === 'won',
       },
       lit: source.sparksLeft === 0,
+      enemies: getMovers(level).map((enemy, index) => ({
+        kind: enemy.kind,
+        ...getCellPosition(source.enemies[index].pos),
+        ...getHeading(source.enemies[index].dir),
+      })),
     };
+  }
+
+  function getCellPosition(index) {
+    return { x: index % level.width, y: Math.floor(index / level.width) };
   }
 
   function move(direction) {
@@ -127,6 +157,7 @@ export function createGameView({ canvas, surface, callbacks }) {
     if (history.length === 0) return;
     finishAnimationNow();
     setState(history.pop());
+    graceUntil = shadeTime + SHADE_GRACE;
     playSound('undo');
     emitChange();
   }
@@ -136,6 +167,8 @@ export function createGameView({ canvas, surface, callbacks }) {
     finishAnimationNow();
     history.push(state);
     setState(createInitialState(level));
+    shadeTime = 0;
+    graceUntil = SHADE_GRACE;
     playSound('undo');
     emitChange();
   }
@@ -179,14 +212,29 @@ export function createGameView({ canvas, surface, callbacks }) {
   function createAnimation(previous, steps, direction) {
     const phases = [];
     let run = null;
-    const getCellPosition = (index) => ({ x: index % level.width, y: Math.floor(index / level.width) });
+    // Enemy positions (cell indices) as the steps unfold.
+    let enemyFrame = (previous.enemies ?? []).map((enemy) => enemy.pos);
+    const applyEnemyMoves = (moves) => {
+      const next = enemyFrame.slice();
+      for (const { index, to } of moves) next[index] = to;
+      return next;
+    };
     for (const step of steps) {
       if (step.kind === 'move') {
         if (!run) {
-          run = { type: 'run', points: [getCellPosition(step.from)], events: [] };
+          run = { type: 'run', points: [getCellPosition(step.from)], events: [], frames: [enemyFrame] };
           phases.push(run);
         }
         run.points.push(getCellPosition(step.to));
+      } else if (step.kind === 'tick' && run) {
+        // Wisps move in step with Glim: one frame per tile of the run.
+        enemyFrame = applyEnemyMoves(step.moves);
+        run.frames.push(enemyFrame);
+      } else if (step.kind === 'flutter') {
+        run = null;
+        const from = enemyFrame;
+        enemyFrame = applyEnemyMoves(step.moves);
+        phases.push({ type: 'flutter', from, to: enemyFrame });
       } else if (step.kind === 'teleport') {
         run = null;
         phases.push({ type: 'teleport', from: getCellPosition(step.from), to: getCellPosition(step.to) });
@@ -203,9 +251,11 @@ export function createGameView({ canvas, surface, callbacks }) {
     for (const phase of phases) {
       if (phase.type === 'run') {
         const distance = phase.points.length - 1;
-        phase.duration = Math.min(900, 70 + 52 * distance) * speed;
+        phase.duration = getRunDuration(distance) * speed;
       } else if (phase.type === 'teleport') {
         phase.duration = 300 * speed;
+      } else if (phase.type === 'flutter') {
+        phase.duration = 220 * speed;
       } else if (phase.type === 'push') {
         const distance = Math.abs(phase.to.x - phase.from.x) + Math.abs(phase.to.y - phase.from.y);
         phase.duration = (80 + 55 * distance + (phase.step.sunk ? 260 : 0)) * speed;
@@ -269,15 +319,17 @@ export function createGameView({ canvas, surface, callbacks }) {
   function updatePhase(phase, progress) {
     const glim = display.glim;
     if (phase.type === 'run') {
-      const eased = 1 - (1 - progress) ** 2;
       const distance = phase.points.length - 1;
-      const position = eased * distance;
+      const position = getRunPosition(progress, distance);
+      const eased = position / distance;
       const lower = Math.min(distance - 1, Math.floor(position));
       const fraction = position - lower;
       const a = phase.points[lower];
       const b = phase.points[lower + 1];
       glim.x = a.x + (b.x - a.x) * fraction;
       glim.y = a.y + (b.y - a.y) * fraction;
+      const last = phase.frames.length - 1;
+      setEnemyPositions(phase.frames[Math.min(lower, last)], phase.frames[Math.min(lower + 1, last)], fraction);
       glimLook = { dx: Math.sign(b.x - a.x), dy: Math.sign(b.y - a.y) };
       glim.squash = progress < 1 ? 0.55 * (1 - eased) + 0.25 : 0;
       // Fire events for every point reached so far.
@@ -288,6 +340,8 @@ export function createGameView({ canvas, surface, callbacks }) {
       if (Math.random() < 0.5 && progress < 1) {
         particles.push({ x: glim.x, y: glim.y + 0.25, vx: -glimLook.dx * 0.4, vy: -glimLook.dy * 0.4, life: 0, max: 380, size: 0.05, color: '#ffffff' });
       }
+    } else if (phase.type === 'flutter') {
+      setEnemyPositions(phase.from, phase.to, 1 - (1 - progress) ** 2);
     } else if (phase.type === 'teleport') {
       if (progress < 0.5) {
         glim.x = phase.from.x;
@@ -316,6 +370,7 @@ export function createGameView({ canvas, surface, callbacks }) {
           phase.splashed = true;
           playSound('sink');
           spawnBurst(phase.to.x, phase.to.y, 14, '#7fc8ff', 0.07);
+          spawnRipple(phase.to.x, phase.to.y);
         }
         block.sink = (progress - travelShare) / (1 - travelShare);
       }
@@ -331,8 +386,21 @@ export function createGameView({ canvas, surface, callbacks }) {
     }
   }
 
+  /** Move the displayed wisps and moths between two frames of cell indices. */
+  function setEnemyPositions(from, to, fraction) {
+    display.enemies.forEach((enemy, index) => {
+      const a = getCellPosition(from[index]);
+      const b = getCellPosition(to[index]);
+      enemy.x = a.x + (b.x - a.x) * fraction;
+      enemy.y = a.y + (b.y - a.y) * fraction;
+      if (a.x !== b.x || a.y !== b.y) {
+        enemy.dx = Math.sign(b.x - a.x);
+        enemy.dy = Math.sign(b.y - a.y);
+      }
+    });
+  }
+
   function fireStep(step) {
-    const getCellPosition = (index) => ({ x: index % level.width, y: Math.floor(index / level.width) });
     switch (step.kind) {
       case 'collect': {
         display.tiles[step.at] = '.';
@@ -349,6 +417,7 @@ export function createGameView({ canvas, surface, callbacks }) {
         display.tiles[step.at] = '~';
         const { x, y } = getCellPosition(step.at);
         spawnBurst(x, y, 10, '#e8f6ff', 0.05);
+        spawnRipple(x, y);
         playSound('crack');
         break;
       }
@@ -367,9 +436,18 @@ export function createGameView({ canvas, surface, callbacks }) {
         bumpTime = performance.now();
         playSound('bump');
         break;
+      case 'snuff': {
+        const { x, y } = getCellPosition(step.at);
+        spawnBurst(x, y, 16, '#5b4d93', 0.07);
+        spawnBurst(x, y, 8, '#ffd9a0', 0.04);
+        playSound('snuff');
+        display.glim.alpha = 0;
+        break;
+      }
       case 'fall': {
         const { x, y } = getCellPosition(step.at);
         spawnBurst(x, y, 18, '#7fc8ff', 0.07);
+        spawnRipple(x, y);
         playSound('splash');
         display.glim.alpha = 0;
         break;
@@ -393,8 +471,8 @@ export function createGameView({ canvas, surface, callbacks }) {
       setTimeout(() => callbacks.handleWin?.(state), reducedMotion?.matches ? 200 : 750);
       return;
     }
-    if (state.status === 'fallen') {
-      setTimeout(() => callbacks.handleFall?.(state), 450);
+    if (state.status === 'fallen' || state.status === 'snuffed') {
+      setTimeout(() => callbacks.handleLost?.(state), 450);
       return;
     }
     if (pendingDirection) {
@@ -421,7 +499,17 @@ export function createGameView({ canvas, surface, callbacks }) {
     }
   }
 
+  function spawnRipple(x, y) {
+    // Expanding rings are pure decoration; leave them out for reduced motion.
+    if (reducedMotion?.matches) return;
+    ripples.push({ x, y, age: 0 });
+  }
+
   function updateParticles(dt) {
+    ripples = ripples.filter((ripple) => {
+      ripple.age += dt / 900;
+      return ripple.age < 1;
+    });
     const seconds = dt / 1000;
     particles = particles.filter((particle) => {
       particle.life += dt;
@@ -436,10 +524,12 @@ export function createGameView({ canvas, surface, callbacks }) {
 
   function tick(now) {
     if (!active) return;
-    const dt = Math.min(64, now - lastTime);
+    // The frame timestamp can be slightly older than the time start() saw.
+    const dt = Math.max(0, Math.min(64, now - lastTime));
     lastTime = now;
     updateAnimation(dt);
     updateParticles(dt);
+    const shades = updateShades(dt);
     const sinceBump = now - bumpTime;
     const bumpSquash = sinceBump < 160 ? Math.sin((sinceBump / 160) * Math.PI) * 0.35 : 0;
     renderer.render(
@@ -454,11 +544,59 @@ export function createGameView({ canvas, surface, callbacks }) {
         },
         lit: display.lit,
         particles,
+        ripples,
+        enemies: [...display.enemies, ...shades],
+        patrols,
         hint: animation ? null : hintDirection,
       },
       now / 1000,
     );
     frame = requestAnimationFrame(tick);
+  }
+
+  /**
+   * Drift shades glide on a clock that runs while the level is being played
+   * (also during a slide) and no dialog is open. A touch snuffs Glim, even in
+   * the middle of a slide.
+   */
+  function updateShades(dt) {
+    if (shadeTracks.length === 0) return [];
+    const running = (state.status === 'playing' || animation) && !document.querySelector('dialog[open]');
+    if (running) shadeTime += dt / 1000;
+    const shades = shadeTracks.map((track) => ({ kind: 'shade', ...getShadePosition(level, track, shadeTime) }));
+    if (running && shadeTime >= graceUntil && display.glim.alpha > 0 && isTouchingShade(shades, display.glim)) {
+      snuffByShade();
+    }
+    return shades;
+  }
+
+  /**
+   * The engine already applied the whole move, including sparks Glim has not
+   * reached yet, so the lost state is built from what the player sees.
+   */
+  function snuffByShade() {
+    const at = Math.round(display.glim.y) * level.width + Math.round(display.glim.x);
+    // Touched while standing still: keep the living state, so undo puts Glim
+    // back on this tile (protected by the grace period). During a slide the
+    // state before the move is already on the history.
+    if (!animation) history.push(state);
+    const tiles = display.tiles.slice();
+    state = Object.freeze({
+      ...state,
+      tiles: Object.freeze(tiles),
+      pos: at,
+      blocks: Object.freeze(display.blocks.filter((block) => !block.moving || block.sink < 1)
+        .map((block) => Math.round(block.y) * level.width + Math.round(block.x))),
+      sparksLeft: countSparks(tiles),
+      status: 'snuffed',
+    });
+    animation = null;
+    pendingDirection = null;
+    display.glim.x = at % level.width;
+    display.glim.y = Math.floor(at / level.width);
+    fireStep({ kind: 'snuff', at });
+    emitChange();
+    setTimeout(() => callbacks.handleLost?.(state), 450);
   }
 
   function destroy() {
@@ -480,6 +618,11 @@ export function createGameView({ canvas, surface, callbacks }) {
     getLevel: () => level,
     isAnimating: () => Boolean(animation),
   };
+}
+
+function getHeading(direction) {
+  const vector = getVector(direction);
+  return { dx: vector.dx, dy: vector.dy };
 }
 
 function getVector(direction) {
